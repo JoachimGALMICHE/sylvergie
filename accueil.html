@@ -148,6 +148,7 @@
     .orbite {
       position: absolute;
       inset: 0;
+      pointer-events: none; /* laisse passer les clics vers l'arbre central */
       animation: tourne var(--duree-orbite) linear infinite;
     }
     .scene:hover .orbite,
@@ -164,6 +165,7 @@
     .flamme-redresse { animation: tourne var(--duree-orbite) linear infinite reverse; }
 
     .flamme button {
+      pointer-events: auto;
       display: block;
       width: 100%;
       background: none;
@@ -178,7 +180,7 @@
       overflow: visible;
       transform-origin: 50% 95%;
       animation: vacille 1.8s ease-in-out infinite alternate;
-      filter: drop-shadow(0 0 6px rgba(213, 184, 117, .8)) drop-shadow(0 0 16px rgba(165, 184, 138, .5));
+      filter: drop-shadow(0 0 6px var(--lueur, rgba(213, 184, 117, .8))) drop-shadow(0 0 16px var(--lueur, rgba(165, 184, 138, .5)));
       transition: filter .3s;
     }
     .flamme .interieur {
@@ -197,7 +199,7 @@
     }
     .flamme button:hover svg,
     .flamme button:focus-visible svg {
-      filter: drop-shadow(0 0 10px rgba(213, 184, 117, 1)) drop-shadow(0 0 28px rgba(165, 184, 138, .9));
+      filter: drop-shadow(0 0 10px var(--lueur, rgba(213, 184, 117, 1))) drop-shadow(0 0 28px var(--lueur, rgba(165, 184, 138, .9)));
     }
     .flamme button:focus-visible { outline: none; }
     .flamme .nom {
@@ -287,9 +289,10 @@
   </template>
 
   <script>
-    // ⚙️ Modifie ici le nom et le lien de chaque flamme
+    // ⚙️ Modifie ici le nom, le lien et la couleur de chaque flamme
+    //    (sans couleur, la flamme garde l'or et le vert d'origine)
     const FLAMMES = [
-      { nom: "Contemplation", lien: "contemplation.html" },
+      { nom: "Contemplation", lien: "contemplation.html", couleur: "#9DB8DA" }, // bleu lunaire
       { nom: "Flamme 2", lien: "#flamme-2" },
       { nom: "Flamme 3", lien: "#flamme-3" },
       { nom: "Flamme 4", lien: "#flamme-4" },
@@ -298,7 +301,7 @@
       { nom: "Flamme 7", lien: "#flamme-7" },
     ];
     // ⚙️ Lien du gros bouton central
-    const LIEN_ARBRE = "#arbre";
+    const LIEN_ARBRE = "synchro.html";
 
     const orbite = document.getElementById("orbite");
     const modele = document.getElementById("modele-flamme");
@@ -323,6 +326,17 @@
         el.id = nouveau;
         svg.querySelectorAll(`[fill="url(#${ancien})"]`).forEach(c => c.setAttribute("fill", `url(#${nouveau})`));
       });
+      // Couleur propre à la flamme
+      if (f.couleur) {
+        const ext = svg.querySelectorAll(`#grad-ext-${i} stop`);
+        ext[0].setAttribute("stop-color", "#DCE5D2");
+        ext[1].setAttribute("stop-color", f.couleur);
+        ext[2].setAttribute("stop-color", "#344C50");
+        svg.querySelector(`#grad-int-${i} stop:last-child`).setAttribute("stop-color", f.couleur);
+        svg.querySelectorAll('[stroke="#D5B875"]').forEach(e => e.setAttribute("stroke", f.couleur));
+        svg.querySelector("circle").setAttribute("fill", f.couleur);
+        bouton.style.setProperty("--lueur", f.couleur);
+      }
       // Décale le vacillement pour que les flammes ne bougent pas toutes pareil
       svg.style.animationDelay = (-Math.random() * 2).toFixed(2) + "s";
       svg.querySelector(".interieur").style.animationDelay = (-Math.random() * 1).toFixed(2) + "s";
@@ -330,6 +344,7 @@
       const nom = document.createElement("span");
       nom.className = "nom";
       nom.textContent = f.nom;
+      if (f.couleur) nom.style.color = f.couleur;
 
       bouton.append(svg, nom);
       bouton.addEventListener("click", () => { window.location.href = f.lien; });
