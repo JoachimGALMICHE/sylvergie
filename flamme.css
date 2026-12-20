@@ -42,7 +42,7 @@ header {
 
 /* Titre de la flamme */
 .titre-flamme { text-align: center; padding: 2.2rem 1rem 1rem; }
-.titre-flamme svg { width: 46px; height: auto; filter: drop-shadow(0 0 10px var(--flamme)); }
+.titre-flamme svg { width: 46px; height: auto; filter: drop-shadow(0 0 8px var(--flamme)) drop-shadow(0 0 22px var(--flamme)); }
 .titre-flamme h1 {
   margin-top: .4rem;
   font-weight: normal;

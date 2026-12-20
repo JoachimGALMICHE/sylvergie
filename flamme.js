@@ -55,7 +55,7 @@
   const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   const ICONE_FLAMME =
-    '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M50 4 C58 22 54 30 66 44 C80 60 88 78 82 98 C77 116 64 124 50 124 C36 124 22 116 18 98 C13 80 22 64 32 54 C30 66 34 74 40 78 C36 60 42 40 50 4 Z" fill="currentColor"/></svg>';
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="reflet" cx="36%" cy="32%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="currentColor"/><circle cx="50" cy="50" r="40" fill="url(#reflet)"/></svg>';
 
   /* ---------- En-tête de page ---------- */
   $("#titre").textContent = C.titre;
