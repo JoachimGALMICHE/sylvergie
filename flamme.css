@@ -458,3 +458,122 @@ ol.etapes li::before {
 .point-nom { flex: 1; }
 .point-vers { font-size: .8rem; color: var(--flamme); white-space: nowrap; }
 .apercu-carte img { width: 220px; height: 140px; }
+
+/* ---------- Aides au tirage ---------- */
+.page-tirage { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+.zone-question { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .4rem 0 1.4rem; }
+.zone-question input[type="text"] {
+  flex: 1; min-width: 240px; padding: .7rem .9rem; border-radius: 10px; font-size: 1rem;
+  border: 1px solid color-mix(in srgb, var(--flamme) 45%, transparent);
+  background: rgba(13, 21, 23, .6); color: var(--ivoire);
+}
+.zone-question input:focus { outline: none; border-color: var(--flamme); }
+.case { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; color: rgba(220, 229, 210, .8); }
+.plateau {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.emplacement {
+  padding: .9rem .9rem 1rem;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--flamme) 40%, transparent);
+  background: rgba(20, 33, 35, .5);
+  min-width: 0;
+}
+.emplacement.rempli {
+  border-style: solid;
+  background: var(--panneau);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--flamme) 12%, transparent);
+}
+.pos-entete { display: flex; align-items: center; gap: .5rem; }
+.pos-num {
+  flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: .8rem;
+  border: 1px solid var(--flamme); color: var(--flamme);
+}
+.pos-nom { color: var(--flamme); font-size: .95rem; letter-spacing: .03em; }
+.pos-sens { margin-top: .3rem; font-size: .8rem; line-height: 1.4; color: rgba(220, 229, 210, .6); font-style: italic; }
+.choix-symbole {
+  width: 100%; margin-top: .6rem; padding: .5rem .6rem; border-radius: 8px; font-size: .95rem;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .7); color: var(--ivoire);
+}
+.case-inverse { display: flex; align-items: center; gap: .35rem; margin-top: .5rem; font-size: .85rem; color: rgba(220, 229, 210, .8); cursor: pointer; }
+.note-inverse { margin-top: .5rem; font-size: .78rem; color: rgba(220, 229, 210, .45); font-style: italic; }
+.resultat { margin-top: .8rem; text-align: center; }
+.glyphe {
+  width: 64px; height: 88px; margin: 0 auto .5rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--flamme) 55%, transparent);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--flamme) 18%, transparent), rgba(13, 21, 23, .8) 75%);
+  transition: transform .4s;
+}
+.glyphe.inverse { transform: rotate(180deg); }
+.glyphe svg { width: 34px; height: 54px; overflow: visible; filter: drop-shadow(0 0 4px var(--flamme)); }
+.glyphe svg line, .glyphe svg .vide { stroke: var(--flamme); stroke-width: 1.4; stroke-linecap: round; fill: none; }
+.glyphe-texte { font-size: 1.5rem; color: var(--flamme); text-shadow: 0 0 8px color-mix(in srgb, var(--flamme) 60%, transparent); }
+.res-nom { font-weight: normal; font-size: 1.1rem; color: var(--ivoire); }
+.res-groupe { font-size: .78rem; color: var(--vert-sauge); margin-top: .1rem; }
+.mots { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin-top: .6rem; }
+.mot {
+  font-size: .78rem; padding: .18rem .55rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--flamme) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--flamme) 45%, transparent);
+  color: var(--ivoire);
+}
+.mot.inv { background: rgba(121, 88, 61, .35); border-color: #b0805a; color: #ecd2b8; }
+.panneau-synthese {
+  margin-top: 2rem; padding: 1.3rem 1.5rem;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--flamme) 40%, transparent);
+  background: var(--panneau);
+}
+.panneau-synthese h2 { font-weight: normal; color: var(--flamme); font-size: 1.3rem; }
+.panneau-synthese .etat { font-size: .85rem; color: var(--vert-sauge); font-style: italic; margin-top: .2rem; }
+#synthese { list-style: none; counter-reset: syn; margin-top: .9rem; }
+#synthese li {
+  counter-increment: syn;
+  display: grid; grid-template-columns: 2rem minmax(120px, 220px) minmax(110px, 200px) 1fr; gap: .6rem; align-items: baseline;
+  padding: .5rem 0; border-bottom: 1px solid rgba(220, 229, 210, .08);
+}
+#synthese li::before { content: counter(syn) "."; color: var(--flamme); }
+#synthese li.vide { opacity: .45; }
+.syn-pos { color: rgba(220, 229, 210, .7); font-size: .9rem; }
+.syn-nom { color: var(--or-ancien); }
+.syn-mots { font-size: .9rem; color: rgba(220, 229, 210, .85); }
+.panneau-synthese textarea {
+  width: 100%; min-height: 120px; margin-top: 1rem; padding: .7rem .8rem; border-radius: 8px; line-height: 1.5;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire); font-size: 1rem; resize: vertical;
+}
+@media (max-width: 760px) {
+  .plateau { display: flex; flex-direction: column; }
+  #synthese li { grid-template-columns: 1.6rem 1fr; }
+  #synthese li .syn-nom, #synthese li .syn-mots { grid-column: 2; }
+}
+
+/* Accueil des arts divinatoires */
+.methodes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem;
+  max-width: 1000px; width: 100%; margin: 1rem auto 3rem; padding: 0 1.5rem;
+  align-content: start; align-items: start; flex: 1;
+}
+.methode {
+  display: block; text-decoration: none; text-align: center; color: var(--ivoire);
+  padding: 2rem 1.4rem 1.6rem; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--flamme) 35%, transparent);
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--flamme) 14%, transparent), var(--panneau) 70%);
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.methode:hover, .methode:focus-visible {
+  transform: translateY(-4px); border-color: var(--flamme); outline: none;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .4), 0 0 24px color-mix(in srgb, var(--flamme) 25%, transparent);
+}
+.methode .symbole { font-size: 2.4rem; color: var(--flamme); text-shadow: 0 0 12px color-mix(in srgb, var(--flamme) 60%, transparent); }
+.methode h2 { font-weight: normal; color: var(--flamme); margin-top: .5rem; letter-spacing: .06em; }
+.methode p { margin-top: .5rem; font-size: .92rem; line-height: 1.5; color: rgba(220, 229, 210, .75); }
+.methode .tirages { margin-top: .8rem; font-size: .8rem; color: var(--vert-sauge); font-style: italic; }
+.glyphe { flex-direction: column; gap: .15rem; }
+.glyphe-sous { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--flamme) 75%, #fff); }
+.methode .symbole svg { height: 2.6rem; width: auto; margin: 0 .25rem; filter: drop-shadow(0 0 6px var(--flamme)); }
+.methode .symbole svg line { stroke: var(--flamme); stroke-width: 1.4; stroke-linecap: round; }

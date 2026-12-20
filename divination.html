@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Arts divinatoires et interprétatifs</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1841">
+  <style>:root { --flamme: #EBC46A; }</style>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="accueil.html">← Retour à l'arbre</a>
+  </header>
+
+  <div class="titre-flamme">
+    <div id="icone"><svg viewBox="0 0 100 100" aria-hidden="true" style="color:var(--flamme)"><defs><radialGradient id="reflet" cx="36%" cy="32%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="currentColor"/><circle cx="50" cy="50" r="40" fill="url(#reflet)"/></svg></div>
+    <h1>Arts divinatoires et interprétatifs</h1>
+    <p>Choisis une méthode, remplis ton tirage, et retrouve les mots-clés de chaque symbole.</p>
+  </div>
+
+  <main class="methodes">
+    <a class="methode" href="runes.html">
+      <div class="symbole"><svg viewBox="-1.5 -1.5 13 19" aria-hidden="true"><line x1="3" y1="0" x2="3" y2="16"/><line x1="3" y1="6" x2="9" y2="1"/><line x1="3" y1="11" x2="9" y2="6"/></svg><svg viewBox="-1.5 -1.5 13 19" aria-hidden="true"><line x1="3" y1="0" x2="3" y2="16"/><line x1="3" y1="0" x2="8" y2="4"/><line x1="8" y1="4" x2="3" y2="8"/><line x1="3" y1="8" x2="8" y2="16"/></svg><svg viewBox="-1.5 -1.5 13 19" aria-hidden="true"><line x1="5" y1="0" x2="9" y2="5"/><line x1="5" y1="0" x2="1" y2="5"/><line x1="1" y1="5" x2="9" y2="16"/><line x1="9" y1="5" x2="1" y2="16"/></svg></div>
+      <h2>Runes</h2>
+      <p>Les 24 runes du Futhark ancien, droites ou en merkstave.</p>
+      <p class="tirages">1 · 3 · 5 · 7 runes</p>
+    </a>
+    <a class="methode" href="tarot.html">
+      <div class="symbole">✦ XXI ✦</div>
+      <h2>Tarot</h2>
+      <p>Les 78 lames, arcanes majeurs et mineurs, droites ou inversées.</p>
+      <p class="tirages">1 · 3 · 5 cartes · Croix celtique</p>
+    </a>
+    <a class="methode" href="lenormand.html">
+      <div class="symbole">❦ 36 ❦</div>
+      <h2>Lenormand</h2>
+      <p>Le petit jeu de 36 cartes, qui se lit comme une phrase.</p>
+      <p class="tirages">3 · 5 · 9 cartes</p>
+    </a>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+</body>
+</html>

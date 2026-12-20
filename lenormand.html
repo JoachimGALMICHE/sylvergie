@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Tirage Lenormand</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1841">
+  <script>
+    const L = [
+      ["Le Cavalier", ["nouvelles", "arrivée", "rapidité", "visite"]],
+      ["Le Trèfle", ["chance", "petite opportunité", "joie brève", "légèreté"]],
+      ["Le Navire", ["voyage", "distance", "commerce", "changement"]],
+      ["La Maison", ["foyer", "famille", "stabilité", "sécurité"]],
+      ["L'Arbre", ["santé", "croissance lente", "racines", "spiritualité"]],
+      ["Les Nuages", ["confusion", "doute", "incertitude", "troubles passagers"]],
+      ["Le Serpent", ["complication", "détour", "ruse", "désir"]],
+      ["Le Cercueil", ["fin", "transformation", "épuisement", "clôture"]],
+      ["Le Bouquet", ["cadeau", "joie", "invitation", "gratitude"]],
+      ["La Faux", ["décision soudaine", "coupure", "danger", "récolte"]],
+      ["Le Fouet", ["conflit", "dispute", "répétition", "tension"]],
+      ["Les Oiseaux", ["bavardage", "nervosité", "échanges", "couple"]],
+      ["L'Enfant", ["nouveau départ", "innocence", "petit", "enfant"]],
+      ["Le Renard", ["ruse", "travail", "prudence", "méfiance"]],
+      ["L'Ours", ["force", "pouvoir", "protection", "finances"]],
+      ["L'Étoile", ["espoir", "guidance", "inspiration", "succès"]],
+      ["La Cigogne", ["changement", "déménagement", "évolution", "amélioration"]],
+      ["Le Chien", ["amitié", "fidélité", "confiance", "allié"]],
+      ["La Tour", ["institution", "autorité", "solitude", "administration"]],
+      ["Le Jardin", ["public", "société", "événement", "réseau"]],
+      ["La Montagne", ["obstacle", "blocage", "retard", "défi"]],
+      ["Les Chemins", ["choix", "alternatives", "décision", "liberté"]],
+      ["Les Souris", ["perte", "usure", "stress", "diminution"]],
+      ["Le Cœur", ["amour", "affection", "passion", "sentiments"]],
+      ["L'Anneau", ["engagement", "contrat", "union", "cycle"]],
+      ["Le Livre", ["secret", "savoir", "étude", "mystère"]],
+      ["La Lettre", ["message", "document", "écrit", "communication"]],
+      ["L'Homme", ["le consultant", "un homme important", "l'énergie masculine"]],
+      ["La Femme", ["la consultante", "une femme importante", "l'énergie féminine"]],
+      ["Les Lys", ["paix", "sagesse", "maturité", "harmonie familiale"]],
+      ["Le Soleil", ["réussite", "énergie", "joie", "victoire"]],
+      ["La Lune", ["reconnaissance", "émotions", "intuition", "créativité"]],
+      ["La Clé", ["solution", "certitude", "ouverture", "réussite assurée"]],
+      ["Les Poissons", ["argent", "abondance", "affaires", "indépendance"]],
+      ["L'Ancre", ["stabilité", "persévérance", "sécurité", "durée"]],
+      ["La Croix", ["épreuve", "fardeau", "destin", "foi"]],
+    ];
+    window.DIVINATION = {
+      id: "lenormand",
+      titre: "Tirage Lenormand",
+      sousTitre: "Petit jeu de 36 cartes · se lit comme une phrase, sans cartes inversées",
+      couleur: "#EBC46A",
+      inversion: false,
+      symboles: L.map(([nom, mots], i) => ({ id: "l" + (i + 1), nom: `${i + 1} · ${nom}`, glyphe: String(i + 1), mots })),
+      tirages: [
+        { id: "l3", nom: "3 cartes", colonnes: 3, positions: [
+          { nom: "Sujet", sens: "De quoi il s'agit." },
+          { nom: "Action", sens: "Ce qui se passe, ce qui agit." },
+          { nom: "Résultat", sens: "Où cela mène." } ] },
+        { id: "l5", nom: "5 cartes · La ligne", colonnes: 5, positions: [
+          { nom: "Passé lointain", sens: "Les origines." },
+          { nom: "Passé proche", sens: "Ce qui vient de se passer." },
+          { nom: "Cœur du sujet", sens: "La carte centrale, qui colore toute la ligne." },
+          { nom: "Futur proche", sens: "Ce qui arrive." },
+          { nom: "Futur", sens: "L'aboutissement." } ] },
+        { id: "l9", nom: "9 cartes · Le carré", colonnes: 3, positions: [
+          { nom: "Passé · pensées", sens: "Ce qui occupait l'esprit.", col: 1, ligne: 1 },
+          { nom: "Présent · pensées", sens: "Ce qui occupe l'esprit.", col: 2, ligne: 1 },
+          { nom: "Futur · pensées", sens: "Ce qui occupera l'esprit.", col: 3, ligne: 1 },
+          { nom: "Passé", sens: "Ce qui a été.", col: 1, ligne: 2 },
+          { nom: "Cœur du sujet", sens: "La carte centrale du tirage.", col: 2, ligne: 2 },
+          { nom: "Futur", sens: "Ce qui vient.", col: 3, ligne: 2 },
+          { nom: "Passé · vécu", sens: "Ce qui a été vécu concrètement.", col: 1, ligne: 3 },
+          { nom: "Présent · vécu", sens: "Ce qui se vit concrètement.", col: 2, ligne: 3 },
+          { nom: "Futur · vécu", sens: "Ce qui sera vécu.", col: 3, ligne: 3 } ] },
+      ],
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <main class="page-tirage">
+    <nav class="voies" id="choix-tirage" aria-label="Type de tirage"></nav>
+
+    <div class="zone-question">
+      <input type="text" id="question" placeholder="Ta question (facultatif)" aria-label="Question">
+      <span id="zone-inversees"><label class="case"><input type="checkbox" id="avec-inversees" checked> inclure les inversées</label></span>
+      <button class="btn" id="hasard" type="button">Tirer au hasard</button>
+    </div>
+
+    <div class="plateau" id="plateau"></div>
+
+    <section class="panneau-synthese">
+      <h2>Synthèse</h2>
+      <p class="etat" id="etat-synthese"></p>
+      <ol id="synthese"></ol>
+      <textarea id="notes" placeholder="Ton interprétation, tes ressentis…" aria-label="Notes"></textarea>
+      <div class="actions">
+        <button class="btn danger" id="effacer" type="button">Nouveau tirage</button>
+        <button class="btn principal" id="copier" type="button">Copier le tirage</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script src="divination.js?v=20261220-1841"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Tirage de tarot</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1841">
+  <script>
+    const majeurs = [
+      ["0", "Le Mat", ["liberté", "spontanéité", "nouveau départ", "insouciance", "aventure"], ["imprudence", "errance", "inconscience", "fuite"]],
+      ["I", "Le Bateleur", ["initiative", "habileté", "volonté", "potentiel", "commencement"], ["manipulation", "talent gaspillé", "hésitation", "tromperie"]],
+      ["II", "La Papesse", ["intuition", "secret", "savoir caché", "sagesse intérieure", "patience"], ["secrets dévoilés", "intuition bloquée", "froideur", "ignorance"]],
+      ["III", "L'Impératrice", ["créativité", "fertilité", "abondance", "féminité", "expression"], ["dépendance", "blocage créatif", "frivolité", "vanité"]],
+      ["IV", "L'Empereur", ["autorité", "structure", "stabilité", "pouvoir", "protection"], ["tyrannie", "rigidité", "domination", "perte de contrôle"]],
+      ["V", "Le Pape", ["tradition", "enseignement", "spiritualité", "conseil", "transmission"], ["dogmatisme", "rébellion", "mauvais conseil", "conformisme"]],
+      ["VI", "L'Amoureux", ["choix", "amour", "union", "harmonie", "valeurs"], ["indécision", "désaccord", "mauvais choix", "déséquilibre"]],
+      ["VII", "Le Chariot", ["victoire", "volonté", "maîtrise", "progression", "détermination"], ["perte de contrôle", "agressivité", "obstacle", "dispersion"]],
+      ["VIII", "La Justice", ["équité", "vérité", "équilibre", "responsabilité", "décision"], ["injustice", "partialité", "malhonnêteté", "déséquilibre"]],
+      ["IX", "L'Hermite", ["introspection", "sagesse", "solitude", "recherche intérieure", "prudence"], ["isolement", "repli", "refus d'aide", "lenteur"]],
+      ["X", "La Roue de Fortune", ["cycle", "changement", "destin", "chance", "mouvement"], ["malchance", "résistance au changement", "cycle répété", "imprévu"]],
+      ["XI", "La Force", ["courage", "maîtrise de soi", "douceur", "compassion", "puissance intérieure"], ["doute", "faiblesse", "colère", "manque de confiance"]],
+      ["XII", "Le Pendu", ["lâcher-prise", "sacrifice", "nouveau regard", "pause", "attente"], ["blocage", "sacrifice inutile", "indécision", "stagnation"]],
+      ["XIII", "L'Arcane sans nom", ["transformation", "fin", "renouveau", "transition", "coupure"], ["résistance au changement", "stagnation", "peur de la fin"]],
+      ["XIV", "Tempérance", ["équilibre", "modération", "patience", "harmonie", "guérison"], ["excès", "déséquilibre", "impatience", "discorde"]],
+      ["XV", "Le Diable", ["attachement", "tentation", "passion", "matérialisme", "pouvoir"], ["libération", "fin d'une emprise", "prise de conscience"]],
+      ["XVI", "La Maison Dieu", ["bouleversement", "révélation", "chute", "libération soudaine"], ["crise évitée", "peur du changement", "crise retardée"]],
+      ["XVII", "L'Étoile", ["espoir", "inspiration", "sérénité", "renouveau", "guidance"], ["découragement", "manque de foi", "déconnexion"]],
+      ["XVIII", "La Lune", ["illusion", "intuition", "rêves", "inconscient", "peurs"], ["confusion qui se dissipe", "vérité révélée", "peurs libérées"]],
+      ["XIX", "Le Soleil", ["joie", "succès", "clarté", "vitalité", "réussite"], ["joie passagère", "orgueil", "retard", "optimisme excessif"]],
+      ["XX", "Le Jugement", ["renaissance", "appel", "éveil", "bilan", "pardon"], ["doute de soi", "refus de l'appel", "jugement sévère"]],
+      ["XXI", "Le Monde", ["accomplissement", "réussite", "plénitude", "voyage", "intégration"], ["inachèvement", "retard", "manque de conclusion"]],
+    ];
+    const rangs = [["as", "As", "A"], ["2", "Deux", "2"], ["3", "Trois", "3"], ["4", "Quatre", "4"], ["5", "Cinq", "5"], ["6", "Six", "6"], ["7", "Sept", "7"], ["8", "Huit", "8"], ["9", "Neuf", "9"], ["10", "Dix", "10"], ["valet", "Valet", "V"], ["cavalier", "Cavalier", "C"], ["reine", "Reine", "Re"], ["roi", "Roi", "Ro"]];
+    const series = {
+      batons: ["Bâtons", "de Bâtons", "Feu", "Bâtons", [
+        [["inspiration", "nouveau projet", "énergie", "élan créatif"], ["retard", "manque d'élan", "projet avorté"]],
+        [["planification", "décision", "ambition", "vision"], ["peur de l'inconnu", "mauvaise planification", "hésitation"]],
+        [["expansion", "perspective", "progrès", "anticipation"], ["obstacles", "retards", "frustration"]],
+        [["célébration", "harmonie", "foyer", "stabilité"], ["instabilité", "transition", "manque de soutien"]],
+        [["compétition", "conflit", "rivalité", "tension"], ["évitement du conflit", "accord", "tension intérieure"]],
+        [["victoire", "reconnaissance", "succès", "fierté"], ["échec", "orgueil", "manque de reconnaissance"]],
+        [["défense", "persévérance", "courage", "défi"], ["épuisement", "abandon", "débordé"]],
+        [["rapidité", "mouvement", "nouvelles", "élan"], ["retard", "frustration", "précipitation"]],
+        [["résilience", "vigilance", "persévérance", "dernier effort"], ["épuisement", "méfiance excessive", "découragement"]],
+        [["fardeau", "responsabilité", "surcharge", "effort"], ["délestage", "épuisement", "délégation"]],
+        [["enthousiasme", "exploration", "message", "découverte"], ["manque de direction", "impatience", "mauvaises nouvelles"]],
+        [["action", "aventure", "passion", "impulsivité"], ["précipitation", "colère", "dispersion"]],
+        [["confiance", "charisme", "détermination", "chaleur"], ["jalousie", "insécurité", "exigence"]],
+        [["leadership", "vision", "esprit d'entreprise", "honneur"], ["autoritarisme", "impulsivité", "attentes démesurées"]],
+      ]],
+      coupes: ["Coupes", "de Coupes", "Eau", "Coupes", [
+        [["amour naissant", "émotion", "intuition", "cœur ouvert"], ["émotions bloquées", "vide", "tristesse"]],
+        [["union", "partenariat", "attirance", "harmonie"], ["rupture", "déséquilibre", "malentendu"]],
+        [["amitié", "célébration", "communauté", "joie"], ["excès", "commérages", "isolement"]],
+        [["apathie", "introspection", "insatisfaction", "réévaluation"], ["nouvelle motivation", "acceptation", "ouverture"]],
+        [["perte", "regret", "déception", "chagrin"], ["acceptation", "pardon", "guérison"]],
+        [["nostalgie", "souvenirs", "enfance", "innocence"], ["attachement au passé", "maturité", "aller de l'avant"]],
+        [["choix", "illusions", "rêverie", "tentations"], ["clarté", "décision", "retour au réel"]],
+        [["départ", "abandon", "quête", "détachement"], ["peur de partir", "errance", "stagnation"]],
+        [["satisfaction", "vœu exaucé", "contentement", "plaisir"], ["insatisfaction", "excès", "matérialisme"]],
+        [["bonheur", "famille", "harmonie", "accomplissement affectif"], ["discorde", "foyer troublé", "valeurs divergentes"]],
+        [["sensibilité", "message affectif", "créativité", "rêverie"], ["immaturité", "blocage émotionnel", "déception"]],
+        [["romantisme", "charme", "proposition", "idéalisme"], ["humeur changeante", "illusion", "jalousie"]],
+        [["compassion", "intuition", "douceur", "écoute"], ["dépendance affective", "hypersensibilité", "insécurité"]],
+        [["équilibre émotionnel", "sagesse", "diplomatie", "bienveillance"], ["manipulation", "froideur", "émotions refoulées"]],
+      ]],
+      epees: ["Épées", "d'Épées", "Air", "Épées", [
+        [["clarté", "vérité", "percée", "décision"], ["confusion", "mauvais jugement", "chaos"]],
+        [["indécision", "impasse", "choix difficile", "trêve"], ["confusion", "trop d'informations", "vérité révélée"]],
+        [["chagrin", "peine", "séparation", "blessure"], ["guérison", "pardon", "rétablissement"]],
+        [["repos", "récupération", "contemplation", "pause"], ["épuisement", "agitation", "reprise"]],
+        [["conflit", "défaite", "victoire amère", "discorde"], ["réconciliation", "regrets", "apaisement"]],
+        [["transition", "passage", "éloignement", "apaisement"], ["résistance au changement", "bagage émotionnel", "retour en arrière"]],
+        [["ruse", "stratégie", "discrétion", "tromperie"], ["aveu", "prise de conscience", "ruse révélée"]],
+        [["enfermement", "limitation", "impuissance", "peur"], ["libération", "nouveau regard", "reprise de pouvoir"]],
+        [["anxiété", "cauchemars", "inquiétude", "culpabilité"], ["espoir", "angoisse qui s'apaise", "désespoir profond"]],
+        [["fin douloureuse", "effondrement", "trahison", "épuisement"], ["renouveau", "survie", "fin d'une épreuve"]],
+        [["curiosité", "vigilance", "idées neuves", "communication"], ["commérages", "manque de préparation", "imprudence"]],
+        [["action rapide", "ambition", "franchise", "détermination"], ["impulsivité", "agressivité", "précipitation"]],
+        [["lucidité", "indépendance", "franchise", "discernement"], ["froideur", "dureté", "amertume"]],
+        [["autorité intellectuelle", "vérité", "logique", "justice"], ["abus de pouvoir", "manipulation", "tyrannie"]],
+      ]],
+      deniers: ["Deniers", "de Deniers", "Terre", "Deniers", [
+        [["opportunité", "prospérité", "abondance", "nouvelle ressource"], ["occasion manquée", "mauvaise gestion", "insécurité"]],
+        [["équilibre", "adaptation", "jonglage", "priorités"], ["désorganisation", "surcharge", "déséquilibre financier"]],
+        [["collaboration", "savoir-faire", "travail d'équipe", "apprentissage"], ["manque de coopération", "travail bâclé", "médiocrité"]],
+        [["sécurité", "conservation", "contrôle", "épargne"], ["avarice", "possessivité", "peur de perdre"]],
+        [["difficulté", "pauvreté", "exclusion", "épreuve"], ["rétablissement", "aide reçue", "sortie de crise"]],
+        [["générosité", "partage", "aide", "charité"], ["dette", "égoïsme", "aide conditionnelle"]],
+        [["patience", "investissement", "évaluation", "persévérance"], ["impatience", "mauvais investissement", "résultats décevants"]],
+        [["travail", "apprentissage", "maîtrise", "application"], ["perfectionnisme", "manque de motivation", "routine"]],
+        [["indépendance", "confort", "autonomie", "réussite"], ["dépendance financière", "dépenses excessives", "superficialité"]],
+        [["héritage", "richesse", "famille", "stabilité durable"], ["conflits familiaux", "perte financière", "instabilité"]],
+        [["étude", "ambition", "nouvelle opportunité", "sérieux"], ["procrastination", "manque de progrès", "occasion manquée"]],
+        [["fiabilité", "méthode", "constance", "travail"], ["stagnation", "ennui", "paresse"]],
+        [["générosité", "sens pratique", "sécurité", "soin des autres"], ["dépendance", "possessivité", "négligence de soi"]],
+        [["abondance", "réussite", "sécurité", "leadership matériel"], ["avidité", "matérialisme", "rigidité"]],
+      ]],
+    };
+    const cartes = majeurs.map(([num, nom, mots, motsInv], i) => ({
+      id: "maj" + i, nom: `${num} · ${nom}`, groupe: "Arcanes majeurs", glyphe: num, mots, motsInv,
+    }));
+    Object.entries(series).forEach(([cle, [serie, de, element, symb, sens]]) => {
+      rangs.forEach(([r, nomRang, court], i) => cartes.push({
+        id: cle + "-" + r, nom: `${nomRang} ${de}`, groupe: `${serie} · ${element}`,
+        glyphe: court, glyphe2: symb, mots: sens[i][0], motsInv: sens[i][1],
+      }));
+    });
+    window.DIVINATION = {
+      id: "tarot",
+      titre: "Tirage de tarot",
+      sousTitre: "78 lames · 22 arcanes majeurs et 56 arcanes mineurs",
+      couleur: "#EBC46A",
+      inversion: true,
+      libelleInverse: "Inversée",
+      symboles: cartes,
+      tirages: [
+        { id: "t1", nom: "1 carte", colonnes: 1, positions: [
+          { nom: "Le conseil", sens: "L'énergie du moment ou la réponse à ta question." } ] },
+        { id: "t3", nom: "3 cartes", colonnes: 3, positions: [
+          { nom: "Passé", sens: "Ce qui a mené à la situation." },
+          { nom: "Présent", sens: "La situation telle qu'elle est." },
+          { nom: "Futur", sens: "L'évolution probable." } ] },
+        { id: "t5", nom: "5 cartes · Tirage en croix", colonnes: 3, positions: [
+          { nom: "Pour toi", sens: "Ce qui t'aide, les atouts.", col: 1, ligne: 2 },
+          { nom: "Contre toi", sens: "Ce qui s'oppose, les obstacles.", col: 3, ligne: 2 },
+          { nom: "Jugement", sens: "Ce qui tranche, l'arbitrage.", col: 2, ligne: 1 },
+          { nom: "Issue", sens: "Le résultat probable.", col: 2, ligne: 3 },
+          { nom: "Synthèse", sens: "Le cœur du message.", col: 2, ligne: 2 } ] },
+        { id: "t10", nom: "10 cartes · Croix celtique", colonnes: 5, positions: [
+          { nom: "Situation", sens: "Le cœur de la question.", col: 2, ligne: 2 },
+          { nom: "Obstacle", sens: "Ce qui croise la situation.", col: 3, ligne: 2 },
+          { nom: "Fondation", sens: "La base, l'origine profonde.", col: 2, ligne: 3 },
+          { nom: "Passé récent", sens: "Ce qui s'éloigne.", col: 1, ligne: 2 },
+          { nom: "Couronne", sens: "L'objectif, l'idéal conscient.", col: 2, ligne: 1 },
+          { nom: "Futur proche", sens: "Ce qui approche.", col: 4, ligne: 2 },
+          { nom: "Toi-même", sens: "Ton attitude, ta position.", col: 5, ligne: 4 },
+          { nom: "Entourage", sens: "Les influences extérieures.", col: 5, ligne: 3 },
+          { nom: "Espoirs et craintes", sens: "Ce que tu attends ou redoutes.", col: 5, ligne: 2 },
+          { nom: "Issue", sens: "Le résultat final probable.", col: 5, ligne: 1 } ] },
+      ],
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <main class="page-tirage">
+    <nav class="voies" id="choix-tirage" aria-label="Type de tirage"></nav>
+
+    <div class="zone-question">
+      <input type="text" id="question" placeholder="Ta question (facultatif)" aria-label="Question">
+      <span id="zone-inversees"><label class="case"><input type="checkbox" id="avec-inversees" checked> inclure les inversées</label></span>
+      <button class="btn" id="hasard" type="button">Tirer au hasard</button>
+    </div>
+
+    <div class="plateau" id="plateau"></div>
+
+    <section class="panneau-synthese">
+      <h2>Synthèse</h2>
+      <p class="etat" id="etat-synthese"></p>
+      <ol id="synthese"></ol>
+      <textarea id="notes" placeholder="Ton interprétation, tes ressentis…" aria-label="Notes"></textarea>
+      <div class="actions">
+        <button class="btn danger" id="effacer" type="button">Nouveau tirage</button>
+        <button class="btn principal" id="copier" type="button">Copier le tirage</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script src="divination.js?v=20261220-1841"></script>
+</body>
+</html>
