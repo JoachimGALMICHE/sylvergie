@@ -135,6 +135,7 @@
       const meta = el("div", "meta");
       meta.append(badgeDifficulte(f.difficulte));
       if (f.duree) meta.append(el("span", "badge", "⏳ " + f.duree));
+      if (f.etapes && f.etapes.length) meta.append(el("span", "badge", f.etapes.length + " étape" + (f.etapes.length > 1 ? "s" : "")));
       corps.append(el("h3", null, f.nom), meta);
       c.append(visuel(f), corps);
       c.addEventListener("click", () => ouvrirFiche(f));
@@ -175,6 +176,11 @@
 
     if (f.prerequis) zone.append(section("Prérequis", el("p", "texte", f.prerequis)));
     if (f.description) zone.append(section("Histoire et culture", el("p", "texte", f.description)));
+    if (f.etapes && f.etapes.length) {
+      const ol = el("ol", "etapes");
+      f.etapes.forEach(t => ol.append(el("li", null, t)));
+      zone.append(section("Étapes", ol));
+    }
     if (f.pratique) {
       const lignes = f.pratique.split("\n").map(l => l.trim()).filter(Boolean);
       let contenu;
@@ -211,6 +217,77 @@
   const selectVoie = form.elements.voie;
   C.voies.forEach(v => selectVoie.append(new Option(v, v)));
 
+  /* Éditeur d'étapes (seulement si la page en contient un) */
+  const editeurEtapes = (function () {
+    const zone = document.getElementById("etapes-editeur");
+    if (!zone) return null;
+    const liste = el("ol", "etapes-liste");
+    const ajouter = el("button", "btn", "+ Ajouter une étape");
+    ajouter.type = "button";
+    zone.append(liste, ajouter);
+
+    function renumeroter() {
+      [...liste.children].forEach((li, i) => {
+        li.querySelector(".numero").textContent = i + 1;
+        li.querySelector("textarea").setAttribute("aria-label", "Étape " + (i + 1));
+      });
+    }
+    function ajusterHauteur(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+    function ligne(texte) {
+      const li = el("li", "etape-ligne");
+      const num = el("span", "numero");
+      const t = el("textarea");
+      t.rows = 1;
+      t.value = texte || "";
+      t.placeholder = "Décris cette étape…";
+      t.addEventListener("input", () => ajusterHauteur(t));
+      t.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const n = ligne("");
+          li.after(n);
+          renumeroter();
+          n.querySelector("textarea").focus();
+        }
+      });
+      const outils = el("span", "etape-outils");
+      const bouton = (txt, titre, action) => {
+        const b = el("button", "mini", txt);
+        b.type = "button";
+        b.title = titre;
+        b.setAttribute("aria-label", titre);
+        b.addEventListener("click", action);
+        outils.append(b);
+      };
+      bouton("↑", "Monter", () => { if (li.previousElementSibling) { li.previousElementSibling.before(li); renumeroter(); } });
+      bouton("↓", "Descendre", () => { if (li.nextElementSibling) { li.nextElementSibling.after(li); renumeroter(); } });
+      bouton("✕", "Supprimer l'étape", () => {
+        li.remove();
+        if (!liste.children.length) liste.append(ligne(""));
+        renumeroter();
+      });
+      li.append(num, t, outils);
+      requestAnimationFrame(() => ajusterHauteur(t));
+      return li;
+    }
+    ajouter.addEventListener("click", () => {
+      const n = ligne("");
+      liste.append(n);
+      renumeroter();
+      n.querySelector("textarea").focus();
+    });
+    return {
+      remplir(etapes) {
+        liste.innerHTML = "";
+        (etapes.length ? etapes : [""]).forEach(t => liste.append(ligne(t)));
+        renumeroter();
+      },
+      lire() {
+        return [...liste.querySelectorAll("textarea")].map(t => t.value.trim()).filter(Boolean);
+      },
+    };
+  })();
+
   function majApercu() {
     const a = $("#apercu");
     a.innerHTML = "";
@@ -237,8 +314,9 @@
     form.elements.difficulte.value = f ? f.difficulte : "simple";
     form.elements.duree.value = f ? f.duree || "" : "";
     form.elements.prerequis.value = f ? f.prerequis || "" : "";
-    form.elements.description.value = f ? f.description || "" : "";
-    form.elements.pratique.value = f ? f.pratique || "" : "";
+    if (form.elements.description) form.elements.description.value = f ? f.description || "" : "";
+    if (form.elements.pratique) form.elements.pratique.value = f ? f.pratique || "" : "";
+    if (editeurEtapes) editeurEtapes.remplir(f && f.etapes ? f.etapes : []);
     imageEnCours = f ? f.image || null : null;
     majApercu();
     $("#fenetre-formulaire").showModal();
@@ -290,8 +368,9 @@
       difficulte: form.elements.difficulte.value,
       duree: form.elements.duree.value.trim(),
       prerequis: form.elements.prerequis.value.trim(),
-      description: form.elements.description.value.trim(),
-      pratique: form.elements.pratique.value.trim(),
+      description: form.elements.description ? form.elements.description.value.trim() : (existante && existante.description) || "",
+      pratique: form.elements.pratique ? form.elements.pratique.value.trim() : (existante && existante.pratique) || "",
+      ...(editeurEtapes ? { etapes: editeurEtapes.lire() } : {}),
       image: imageEnCours,
       cree: existante ? existante.cree : new Date().toISOString(),
       modifie: new Date().toISOString(),

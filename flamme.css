@@ -279,3 +279,48 @@ footer { text-align: center; padding: 1rem; font-size: .85rem; color: rgba(213, 
 .carte.a-creer h3 { color: rgba(220, 229, 210, .6); font-style: italic; font-size: 1rem; }
 .carte.a-creer:hover h3 { color: var(--flamme); }
 .sous-titre-form { color: var(--vert-sauge); font-style: italic; margin-top: -.3rem; }
+
+/* ---------- Fiches en étapes ---------- */
+ol.etapes { list-style: none; padding: 0; counter-reset: etape; }
+ol.etapes li {
+  counter-increment: etape;
+  position: relative;
+  padding: .55rem 0 .55rem 2.8rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  border-bottom: 1px solid rgba(220, 229, 210, .08);
+}
+ol.etapes li:last-child { border-bottom: none; }
+ol.etapes li::before {
+  content: counter(etape);
+  position: absolute; left: 0; top: .45rem;
+  width: 1.9rem; height: 1.9rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--flamme) 18%, transparent);
+  border: 1px solid var(--flamme);
+  color: var(--flamme);
+  font-size: .9rem;
+}
+.etapes-liste { list-style: none; padding: 0; margin-bottom: .7rem; }
+.etape-ligne { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: .5rem; }
+.etape-ligne .numero {
+  flex: none; width: 1.9rem; height: 1.9rem; margin-top: .35rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid var(--flamme); color: var(--flamme); font-size: .85rem;
+}
+.etape-ligne textarea {
+  flex: 1; min-height: 2.6rem; resize: none; overflow: hidden;
+  padding: .55rem .7rem; border-radius: 8px;
+  border: 1px solid rgba(165, 184, 138, .4);
+  background: rgba(13, 21, 23, .6); color: var(--ivoire);
+  font-size: 1rem; line-height: 1.45;
+}
+.etape-ligne textarea:focus { outline: none; border-color: var(--or-ancien); box-shadow: 0 0 0 3px rgba(213, 184, 117, .25); }
+.etape-outils { display: flex; gap: .25rem; margin-top: .35rem; }
+.mini {
+  width: 1.9rem; height: 1.9rem; border-radius: 6px;
+  border: 1px solid rgba(220, 229, 210, .25); background: none;
+  color: rgba(220, 229, 210, .75); cursor: pointer; font-size: .85rem;
+}
+.mini:hover { border-color: var(--flamme); color: var(--flamme); }
