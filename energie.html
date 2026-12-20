@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Manipulation énergétique</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css">
+  <script>
+    // ⚙️ Réglages de cette flamme
+    window.FLAMME = {
+      id: "energie",
+      titre: "Manipulation énergétique",
+      sousTitre: "Travailler sur les représentations et perceptions des flux énergétiques.",
+      couleur: "#B79CE0", // améthyste : aura, flux, énergie subtile
+      voies: [
+        "Perception énergétique",
+        "Harmonisation",
+        "Canalisation",
+        "Circulation énergétique",
+        "Concentration énergétique",
+        "Transfert symbolique",
+        "Ancrage",
+      ],
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="accueil.html">← Retour à l'arbre</a>
+  </header>
+
+  <div class="titre-flamme">
+    <div id="icone"></div>
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <nav class="voies" id="voies" aria-label="Voies"></nav>
+
+  <div class="outils">
+    <input type="search" id="recherche" placeholder="Rechercher une fiche…" aria-label="Rechercher une fiche">
+    <select id="filtre-difficulte" aria-label="Filtrer par difficulté">
+      <option value="">Toutes les difficultés</option>
+      <option value="simple">Simple</option>
+      <option value="intermediaire">Intermédiaire</option>
+      <option value="difficile">Difficile</option>
+    </select>
+    <span class="espace"></span>
+    <button class="btn" id="exporter" type="button" title="Télécharger une sauvegarde de toutes les fiches">Sauvegarder</button>
+    <button class="btn" id="importer" type="button" title="Charger une sauvegarde">Importer</button>
+    <input type="file" id="fichier-import" accept=".json,application/json" hidden>
+    <button class="btn principal" id="nouvelle" type="button">+ Nouvelle fiche</button>
+  </div>
+
+  <main>
+    <div class="grille" id="grille"></div>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <!-- Lecture d'une fiche -->
+  <dialog id="fenetre-fiche">
+    <div class="fenetre">
+      <div id="contenu-fiche"></div>
+      <div class="actions">
+        <button class="btn danger" id="supprimer-fiche" type="button">Supprimer</button>
+        <button class="btn" id="modifier-fiche" type="button">Modifier</button>
+        <button class="btn principal" id="fermer-fiche" type="button">Fermer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Création / modification -->
+  <dialog id="fenetre-formulaire">
+    <form class="fenetre" id="formulaire" novalidate>
+      <h2 id="titre-formulaire">Nouvelle fiche</h2>
+
+      <div class="champ">
+        <label for="f-nom">Nom de la technique *</label>
+        <input type="text" id="f-nom" name="nom" required maxlength="120">
+      </div>
+
+      <div class="deux-colonnes">
+        <div class="champ">
+          <label for="f-voie">Voie</label>
+          <select id="f-voie" name="voie"></select>
+        </div>
+        <div class="champ">
+          <label for="f-duree">Durée de lancement</label>
+          <input type="text" id="f-duree" name="duree" placeholder="ex. 15 minutes">
+        </div>
+      </div>
+
+      <fieldset class="champ">
+        <legend>Difficulté</legend>
+        <div class="choix-difficulte">
+          <label><input type="radio" name="difficulte" value="simple" checked><span class="simple">Simple</span></label>
+          <label><input type="radio" name="difficulte" value="intermediaire"><span class="intermediaire">Intermédiaire</span></label>
+          <label><input type="radio" name="difficulte" value="difficile"><span class="difficile">Difficile</span></label>
+        </div>
+      </fieldset>
+
+      <div class="champ">
+        <label for="f-prerequis">Prérequis</label>
+        <textarea id="f-prerequis" name="prerequis" placeholder="Ce qu'il faut savoir ou avoir avant de commencer"></textarea>
+      </div>
+
+      <div class="champ">
+        <label for="f-description">Explication historique et culturelle</label>
+        <textarea id="f-description" name="description" style="min-height:160px"></textarea>
+      </div>
+
+      <div class="champ">
+        <label for="f-pratique">Comment essayer</label>
+        <textarea id="f-pratique" name="pratique" style="min-height:160px"></textarea>
+        <small>Une étape par ligne : elles s'afficheront numérotées.</small>
+      </div>
+
+      <div class="champ">
+        <label for="f-image">Image</label>
+        <input type="file" id="f-image" name="image" accept="image/*">
+        <div class="apercu-image" id="apercu"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="annuler-formulaire" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="flamme.js"></script>
+</body>
+</html>
