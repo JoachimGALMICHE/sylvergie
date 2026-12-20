@@ -383,3 +383,78 @@ ol.etapes li::before {
   .noeud-actions { width: 100%; justify-content: flex-end; opacity: 1; }
   .branche .branche { margin-left: .5rem; padding-left: .7rem; }
 }
+
+/* ---------- Mondes et cartes ---------- */
+.page-monde { max-width: 1200px; margin: 0 auto; padding: .4rem 1.5rem 3rem; }
+.nom-monde { font-weight: normal; font-size: 2.1rem; color: var(--flamme); letter-spacing: .05em; }
+.description-monde { margin-top: .5rem; max-width: 820px; line-height: 1.65; color: rgba(220, 229, 210, .88); white-space: pre-line; }
+.entrants { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .8rem; }
+.entrants:empty { display: none; }
+.entrants-label { font-size: .85rem; color: var(--vert-sauge); font-style: italic; margin-right: .2rem; }
+.lien-monde {
+  padding: .25rem .7rem; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: .85rem;
+  border: 1px solid color-mix(in srgb, var(--flamme) 55%, transparent);
+  background: color-mix(in srgb, var(--flamme) 10%, transparent); color: var(--flamme);
+}
+.lien-monde:hover { background: color-mix(in srgb, var(--flamme) 22%, transparent); }
+.outils-carte { display: flex; align-items: center; gap: .5rem; margin: 1.4rem 0 .6rem; }
+.outils-carte[hidden] { display: none; }
+#placer.actif { box-shadow: 0 0 0 3px color-mix(in srgb, var(--flamme) 40%, transparent); }
+.zoom-valeur { min-width: 3.6rem; text-align: center; font-size: .85rem; color: rgba(220, 229, 210, .75); }
+.bandeau-mode {
+  margin-bottom: .6rem; padding: .55rem .9rem; border-radius: 8px; font-size: .9rem;
+  background: color-mix(in srgb, var(--flamme) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--flamme) 50%, transparent); color: var(--ivoire);
+}
+.carte-zone {
+  position: relative; overflow: auto; max-height: 78vh;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--flamme) 40%, transparent);
+  background: #091012;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--flamme) 12%, transparent);
+}
+.carte-cadre { position: relative; line-height: 0; user-select: none; }
+.carte-cadre img { width: 100%; height: auto; display: block; }
+.carte-cadre.placement { cursor: crosshair; }
+.carte-cadre.placement .pin { pointer-events: none; opacity: .6; }
+.carte-vide { padding: 3rem 1rem; text-align: center; color: var(--vert-sauge); font-style: italic; line-height: 1.5; }
+.carte-vide .btn { margin-top: 1rem; font-style: normal; }
+
+.pin {
+  position: absolute; width: 18px; height: 18px; padding: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, var(--flamme) 45%, color-mix(in srgb, var(--flamme) 50%, #0d1517) 100%);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--flamme) 70%, transparent), 0 2px 6px rgba(0, 0, 0, .6);
+  transition: transform .2s;
+  line-height: normal;
+}
+.pin.a-lien::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  border: 1.5px dashed var(--flamme); animation: tourne-pin 8s linear infinite;
+}
+@keyframes tourne-pin { to { transform: rotate(360deg); } }
+.pin:hover, .pin:focus-visible, .pin.surligne { transform: translate(-50%, -50%) scale(1.35); outline: none; z-index: 2; }
+.pin-nom {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  padding: .2rem .55rem; border-radius: 6px; white-space: nowrap;
+  font-family: Georgia, serif; font-size: .8rem; color: var(--ivoire);
+  background: rgba(13, 21, 23, .9); border: 1px solid color-mix(in srgb, var(--flamme) 50%, transparent);
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.pin:hover .pin-nom, .pin:focus-visible .pin-nom, .pin.surligne .pin-nom { opacity: 1; }
+
+.panneau-points { margin-top: 1.6rem; }
+.panneau-points h3 { font-weight: normal; color: var(--or-ancien); font-size: 1.15rem; margin-bottom: .6rem; }
+.liste-points { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .5rem; }
+.liste-points .aucun { color: var(--vert-sauge); font-style: italic; font-size: .9rem; }
+.point-ligne {
+  width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left;
+  padding: .6rem .8rem; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: .95rem;
+  border: 1px solid rgba(213, 184, 117, .2); background: var(--panneau); color: var(--ivoire);
+}
+.point-ligne:hover { border-color: var(--flamme); }
+.puce-point { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--flamme); box-shadow: 0 0 6px var(--flamme); }
+.puce-point.a-lien { outline: 1.5px dashed var(--flamme); outline-offset: 3px; }
+.point-nom { flex: 1; }
+.point-vers { font-size: .8rem; color: var(--flamme); white-space: nowrap; }
+.apercu-carte img { width: 220px; height: 140px; }

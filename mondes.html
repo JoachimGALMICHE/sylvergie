@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Étude des mondes spirituels</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1832">
+  <script>
+    // ⚙️ Réglages de cette sphère
+    window.FLAMME = {
+      id: "mondes",
+      titre: "Étude des mondes spirituels",
+      sousTitre: "Cartes, lieux et passages entre les mondes.",
+      couleur: "#E2A3C7", // rose aurore : les lueurs des autres mondes
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="accueil.html">← Retour à l'arbre</a>
+  </header>
+
+  <div class="titre-flamme">
+    <div id="icone"></div>
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <main>
+    <!-- Liste des mondes -->
+    <div id="vue-liste">
+      <div class="outils">
+        <input type="search" id="recherche" placeholder="Rechercher un monde…" aria-label="Rechercher un monde">
+        <span class="espace"></span>
+        <button class="btn" id="exporter" type="button" title="Télécharger une sauvegarde de cette sphère">Sauvegarder</button>
+        <button class="btn" id="importer" type="button" title="Charger une sauvegarde">Importer</button>
+        <input type="file" id="fichier-import" accept=".json,application/json" hidden>
+        <button class="btn principal" id="nouveau-monde" type="button">+ Nouveau monde</button>
+      </div>
+      <div class="grille" id="grille-mondes"></div>
+    </div>
+
+    <!-- Un monde -->
+    <div id="vue-monde" hidden>
+      <div class="outils">
+        <button class="btn" id="retour-liste" type="button">← Tous les mondes</button>
+        <span class="espace"></span>
+        <button class="btn" id="modifier-monde" type="button">Modifier le monde</button>
+        <button class="btn danger" id="supprimer-monde" type="button">Supprimer</button>
+      </div>
+
+      <div class="page-monde">
+        <h2 class="nom-monde" id="nom-monde"></h2>
+        <p class="description-monde" id="description-monde"></p>
+        <div class="entrants" id="entrants"></div>
+
+        <div class="outils-carte" id="outils-carte">
+          <button class="btn principal" id="placer" type="button">+ Point d'intérêt</button>
+          <span class="espace"></span>
+          <button class="mini" id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+          <span class="zoom-valeur" id="zoom-valeur">100 %</span>
+          <button class="mini" id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+        </div>
+        <p class="bandeau-mode" id="bandeau-mode" hidden></p>
+        <div class="carte-zone" id="carte-zone"></div>
+
+        <section class="panneau-points">
+          <h3 id="titre-points">Points d'intérêt</h3>
+          <ul class="liste-points" id="liste-points"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <!-- Fiche d'un point -->
+  <dialog id="fenetre-point">
+    <div class="fenetre">
+      <div id="contenu-point"></div>
+      <div class="actions">
+        <button class="btn danger" id="supprimer-point" type="button">Supprimer</button>
+        <button class="btn" id="deplacer-point" type="button">Déplacer</button>
+        <button class="btn" id="modifier-point" type="button">Modifier</button>
+        <button class="btn principal" id="aller-point" type="button" hidden>Aller vers →</button>
+        <button class="btn" id="fermer-point" type="button">Fermer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Formulaire point -->
+  <dialog id="fenetre-form-point">
+    <form class="fenetre" id="form-point" novalidate>
+      <h2 id="titre-form-point">Nouveau point d'intérêt</h2>
+      <div class="champ">
+        <label for="p-nom">Nom *</label>
+        <input type="text" id="p-nom" name="nom" required maxlength="120">
+      </div>
+      <div class="champ">
+        <label for="p-description">Description</label>
+        <textarea id="p-description" name="description" style="min-height:150px"></textarea>
+      </div>
+      <div class="champ">
+        <label for="p-lien">Mène vers la carte d'un autre monde</label>
+        <select id="p-lien" name="lien"></select>
+        <small id="aide-lien">Crée d'autres mondes pour pouvoir les relier.</small>
+      </div>
+      <div class="actions">
+        <button class="btn" id="annuler-point" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formulaire monde -->
+  <dialog id="fenetre-monde">
+    <form class="fenetre" id="form-monde" novalidate>
+      <h2 id="titre-form-monde">Nouveau monde</h2>
+      <div class="champ">
+        <label for="m-nom">Nom du monde *</label>
+        <input type="text" id="m-nom" name="nom" required maxlength="120">
+      </div>
+      <div class="champ">
+        <label for="m-description">Description</label>
+        <textarea id="m-description" name="description" style="min-height:160px"></textarea>
+      </div>
+      <div class="champ">
+        <label for="m-carte">Carte</label>
+        <input type="file" id="m-carte" name="carte" accept="image/*,.nort">
+        <small id="etat-carte"></small>
+        <div class="apercu-image apercu-carte" id="apercu-carte"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="annuler-monde" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="mondes.js?v=20261220-1832"></script>
+</body>
+</html>

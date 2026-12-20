@@ -9,7 +9,7 @@
   <script>
     if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
   </script>
-  <link rel="stylesheet" href="flamme.css?v=20261220-1826">
+  <link rel="stylesheet" href="flamme.css?v=20261220-1832">
   <style>
     .page { max-width: 760px; width: 100%; margin: 0 auto; padding: 0 1.2rem 3rem; }
     .arbre-mini {
@@ -259,14 +259,15 @@
 
     async function majResume() {
       const tout = await toutesLesFiches();
-      const fiches = tout.filter(x => x.type !== "entite" && x.type !== "notion");
+      const fiches = tout.filter(x => !x.type);
+      const nbMondes = tout.filter(x => x.type === "monde").length;
       const nbEntites = tout.filter(x => x.type === "entite").length;
       const nbNotions = tout.filter(x => x.type === "notion").length;
       const parSphere = {};
       fiches.forEach(x => parSphere[x.flamme] = (parSphere[x.flamme] || 0) + 1);
       const detail = Object.entries(parSphere).map(([k, n]) => `${n} en ${k}`).join(", ");
       $("#resume").textContent = tout.length
-        ? `${fiches.length} fiche(s)${detail ? ` (${detail})` : ""}${nbEntites ? `, ${nbEntites} entité(s)` : ""}${nbNotions ? `, ${nbNotions} force(s) naturelle(s)` : ""} sur cet appareil.`
+        ? `${fiches.length} fiche(s)${detail ? ` (${detail})` : ""}${nbEntites ? `, ${nbEntites} entité(s)` : ""}${nbNotions ? `, ${nbNotions} force(s) naturelle(s)` : ""}${nbMondes ? `, ${nbMondes} monde(s)` : ""} sur cet appareil.`
         : "Aucune fiche sur cet appareil pour l'instant.";
     }
 
