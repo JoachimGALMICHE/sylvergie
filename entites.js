@@ -161,25 +161,27 @@
     grille.innerHTML = "";
     C.voies.forEach((voie, i) => {
       const f = ficheDe(e.id, i);
-      const c = el("button", "carte" + (f ? "" : " a-creer"));
+      const c = el("button", "carte carte-texte" + (f ? "" : " a-creer"));
       c.type = "button";
       const corps = el("div", "corps");
       corps.append(el("span", "type-label", voie));
       if (f) {
         corps.append(el("h3", null, f.nom));
-        const meta = el("div", "meta");
-        meta.append(badgeDifficulte(f.difficulte));
-        if (f.duree) meta.append(el("span", "badge", "⏳ " + f.duree));
-        corps.append(meta);
-        c.append(visuel(f), corps);
+        const t = texteDe(f);
+        if (t) corps.append(el("p", "extrait", t.length > 160 ? t.slice(0, 160).trim() + "…" : t));
         c.addEventListener("click", () => ouvrirFiche(e, i, f));
       } else {
-        corps.append(el("h3", null, "Rédiger cette fiche"));
-        c.append(el("div", "visuel plus-visuel", "+"), corps);
+        corps.append(el("h3", null, "+ Écrire cette fiche"));
         c.addEventListener("click", () => ouvrirFormFiche(e, i, null));
       }
+      c.append(corps);
       grille.appendChild(c);
     });
+  }
+  // Texte d'une fiche (reprend les anciens champs si la fiche date d'avant)
+  function texteDe(f) {
+    if (f.texte != null) return f.texte;
+    return [f.description, f.pratique].filter(Boolean).join("\n\n");
   }
   $("#retour-liste").addEventListener("click", retourListe);
   $("#modifier-entite").addEventListener("click", () => ouvrirFormEntite(entiteActive));
@@ -203,30 +205,11 @@
     ficheOuverte = { entite, index, fiche: f };
     const zone = $("#contenu-fiche");
     zone.innerHTML = "";
-    if (f.image) {
-      const d = el("div", "image-fiche");
-      const img = el("img");
-      img.src = f.image;
-      img.alt = f.nom;
-      d.appendChild(img);
-      zone.appendChild(d);
-    }
-    zone.append(el("h2", null, f.nom));
     const meta = el("div", "meta");
-    meta.append(el("span", "badge", entite.nom), el("span", "badge", C.voies[index]), badgeDifficulte(f.difficulte));
-    if (f.duree) meta.append(el("span", "badge", "⏳ " + f.duree));
-    zone.append(meta);
-    if (f.prerequis) zone.append(section("Prérequis", el("p", "texte", f.prerequis)));
-    if (f.description) zone.append(section("Histoire et culture", el("p", "texte", f.description)));
-    if (f.pratique) {
-      const lignes = f.pratique.split("\n").map(l => l.trim()).filter(Boolean);
-      let contenu;
-      if (lignes.length > 1) {
-        contenu = el("ol");
-        lignes.forEach(l => contenu.append(el("li", null, l.replace(/^\d+[.)-]\s*/, ""))));
-      } else contenu = el("p", "texte", f.pratique);
-      zone.append(section("Comment essayer", contenu));
-    }
+    meta.append(el("span", "badge", entite.nom), el("span", "badge", C.voies[index]));
+    zone.append(meta, el("h2", "titre-fiche", f.nom));
+    const t = texteDe(f);
+    if (t) zone.append(el("div", "texte texte-fiche", t));
     $("#fenetre-fiche").showModal();
     $("#fenetre-fiche").scrollTop = 0;
   }
@@ -322,7 +305,6 @@
 
   /* ---------- Formulaire fiche ---------- */
   const formF = $("#form-fiche");
-  const imageF = champImage(formF.elements.image, $("#apercu-fiche"));
   let cibleFiche = null; // { entite, index }
   function ouvrirFormFiche(entite, index, f) {
     cibleFiche = { entite, index };
@@ -330,12 +312,7 @@
     $("#titre-form-fiche").textContent = (f ? "Modifier : " : "") + C.voies[index];
     $("#sous-titre-form-fiche").textContent = entite.nom;
     formF.elements.nom.value = f ? f.nom : `${C.voies[index]} — ${entite.nom}`;
-    formF.elements.difficulte.value = f ? f.difficulte : "simple";
-    formF.elements.duree.value = f ? f.duree || "" : "";
-    formF.elements.prerequis.value = f ? f.prerequis || "" : "";
-    formF.elements.description.value = f ? f.description || "" : "";
-    formF.elements.pratique.value = f ? f.pratique || "" : "";
-    imageF.set(f ? f.image : null);
+    formF.elements.texte.value = f ? texteDe(f) : "";
     $("#fenetre-form-fiche").showModal();
     $("#fenetre-form-fiche").scrollTop = 0;
     formF.elements.nom.focus();
@@ -353,12 +330,7 @@
       entite: entite.id,
       voie: C.voies[index],
       nom,
-      difficulte: formF.elements.difficulte.value,
-      duree: formF.elements.duree.value.trim(),
-      prerequis: formF.elements.prerequis.value.trim(),
-      description: formF.elements.description.value.trim(),
-      pratique: formF.elements.pratique.value.trim(),
-      image: imageF.get(),
+      texte: formF.elements.texte.value.trim(),
       cree: existante ? existante.cree : maintenant(),
       modifie: maintenant(),
     };

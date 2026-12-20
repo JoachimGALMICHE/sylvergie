@@ -117,42 +117,12 @@
       <p class="sous-titre-form" id="sous-titre-form-fiche"></p>
 
       <div class="champ">
-        <label for="f-nom">Nom de la technique *</label>
-        <input type="text" id="f-nom" name="nom" required maxlength="120">
-      </div>
-
-      <div class="deux-colonnes">
-        <fieldset class="champ">
-          <legend>Difficulté</legend>
-          <div class="choix-difficulte">
-            <label><input type="radio" name="difficulte" value="simple" checked><span class="simple">Simple</span></label>
-            <label><input type="radio" name="difficulte" value="intermediaire"><span class="intermediaire">Intermédiaire</span></label>
-            <label><input type="radio" name="difficulte" value="difficile"><span class="difficile">Difficile</span></label>
-          </div>
-        </fieldset>
-        <div class="champ">
-          <label for="f-duree">Durée de lancement</label>
-          <input type="text" id="f-duree" name="duree" placeholder="ex. 15 minutes">
-        </div>
-      </div>
-
-      <div class="champ">
-        <label for="f-prerequis">Prérequis</label>
-        <textarea id="f-prerequis" name="prerequis"></textarea>
+        <label for="f-nom">Titre *</label>
+        <input type="text" id="f-nom" name="nom" required maxlength="160">
       </div>
       <div class="champ">
-        <label for="f-description">Explication historique et culturelle</label>
-        <textarea id="f-description" name="description" style="min-height:160px"></textarea>
-      </div>
-      <div class="champ">
-        <label for="f-pratique">Comment essayer</label>
-        <textarea id="f-pratique" name="pratique" style="min-height:160px"></textarea>
-        <small>Une étape par ligne : elles s'afficheront numérotées.</small>
-      </div>
-      <div class="champ">
-        <label for="f-image">Image</label>
-        <input type="file" id="f-image" name="image" accept="image/*">
-        <div class="apercu-image" id="apercu-fiche"></div>
+        <label for="f-texte">Texte</label>
+        <textarea id="f-texte" name="texte" style="min-height:320px"></textarea>
       </div>
 
       <div class="actions">

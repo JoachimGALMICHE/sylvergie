@@ -324,3 +324,11 @@ ol.etapes li::before {
   color: rgba(220, 229, 210, .75); cursor: pointer; font-size: .85rem;
 }
 .mini:hover { border-color: var(--flamme); color: var(--flamme); }
+
+/* ---------- Fiches « titre + texte » ---------- */
+.carte-texte { min-height: 170px; }
+.carte-texte .corps { padding: 1.1rem 1.1rem 1.2rem; }
+.carte-texte .extrait { font-size: .9rem; line-height: 1.5; color: rgba(220, 229, 210, .7); white-space: pre-line; }
+.carte.a-creer.carte-texte { display: flex; align-items: center; }
+.titre-fiche { margin-top: .8rem; }
+.texte-fiche { margin-top: 1rem; font-size: 1.05rem; line-height: 1.75; }
