@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Étude des forces naturelles</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1826">
+  <script>
+    // ⚙️ Réglages de cette sphère
+    window.FLAMME = {
+      id: "forces",
+      titre: "Étude des forces naturelles",
+      sousTitre: "Les formes d'énergie, leurs sous-catégories et leur signification.",
+      couleur: "#6CC5C0", // turquoise tempête : marées, vents, éléments en mouvement
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="accueil.html">← Retour à l'arbre</a>
+  </header>
+
+  <div class="titre-flamme">
+    <div id="icone"></div>
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <div class="outils">
+    <input type="search" id="recherche" placeholder="Rechercher…" aria-label="Rechercher une forme d'énergie">
+    <button class="btn" id="tout-deplier" type="button">Tout déplier</button>
+    <button class="btn" id="tout-replier" type="button">Tout replier</button>
+    <span class="espace"></span>
+    <button class="btn" id="exporter" type="button" title="Télécharger une sauvegarde de cette sphère">Sauvegarder</button>
+    <button class="btn" id="importer" type="button" title="Charger une sauvegarde">Importer</button>
+    <input type="file" id="fichier-import" accept=".json,application/json" hidden>
+    <button class="btn principal" id="nouvelle" type="button">+ Forme d'énergie</button>
+  </div>
+  <p class="compteur" id="compteur"></p>
+
+  <main>
+    <div class="arbre-notions" id="arbre"></div>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <dialog id="fenetre-form">
+    <form class="fenetre" id="formulaire" novalidate>
+      <h2 id="titre-form">Nouvelle forme d'énergie</h2>
+      <p class="sous-titre-form" id="chemin-form"></p>
+      <div class="champ">
+        <label for="n-nom">Nom *</label>
+        <input type="text" id="n-nom" name="nom" required maxlength="120" placeholder="ex. Élémentalisme, Eau, Feu…">
+      </div>
+      <div class="champ">
+        <label for="n-definition">Définition et signification</label>
+        <textarea id="n-definition" name="definition" style="min-height:200px"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" id="annuler-form" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="forces.js?v=20261220-1826"></script>
+</body>
+</html>

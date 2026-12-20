@@ -332,3 +332,54 @@ ol.etapes li::before {
 .carte.a-creer.carte-texte { display: flex; align-items: center; }
 .titre-fiche { margin-top: .8rem; }
 .texte-fiche { margin-top: 1rem; font-size: 1.05rem; line-height: 1.75; }
+
+/* ---------- Sphères en arborescence ---------- */
+.compteur { text-align: center; color: var(--vert-sauge); font-size: .85rem; font-style: italic; margin: -.3rem 0 1rem; min-height: 1em; }
+.arbre-notions { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+.branche { list-style: none; padding: 0; }
+.branche .branche {
+  margin-left: 1.05rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid color-mix(in srgb, var(--flamme) 35%, transparent);
+}
+.noeud { margin: .45rem 0; }
+.noeud-ligne {
+  display: flex; align-items: flex-start; gap: .6rem;
+  padding: .75rem .9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(213, 184, 117, .18);
+  background: var(--panneau);
+  transition: border-color .2s;
+}
+.noeud-ligne:hover { border-color: color-mix(in srgb, var(--flamme) 60%, transparent); }
+.niveau-0 > .noeud-ligne {
+  border-color: color-mix(in srgb, var(--flamme) 45%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--flamme) 12%, transparent), var(--panneau) 60%);
+}
+.bascule {
+  flex: none; width: 1.7rem; height: 1.7rem; margin-top: .05rem;
+  border: none; border-radius: 50%; background: none; cursor: pointer;
+  color: var(--flamme); font-size: 1rem;
+}
+.bascule:hover { background: color-mix(in srgb, var(--flamme) 15%, transparent); }
+.bascule.sans { cursor: default; opacity: .5; font-size: .8rem; }
+.bascule.sans:hover { background: none; }
+.noeud-contenu { flex: 1; min-width: 0; }
+.noeud-titre { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.noeud-nom { font-size: 1.05rem; color: var(--ivoire); }
+.niveau-0 > .noeud-ligne .noeud-nom { font-size: 1.3rem; color: var(--flamme); letter-spacing: .04em; }
+.niveau-1 > .noeud-ligne .noeud-nom { color: var(--or-ancien); }
+.noeud-nb {
+  font-size: .72rem; padding: 0 .45em; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--flamme) 50%, transparent); color: var(--flamme);
+}
+.noeud-definition { margin-top: .3rem; line-height: 1.55; color: rgba(220, 229, 210, .8); white-space: pre-line; font-size: .95rem; }
+.noeud-actions { display: flex; gap: .25rem; flex: none; opacity: .55; transition: opacity .2s; }
+.noeud-ligne:hover .noeud-actions, .noeud-ligne:focus-within .noeud-actions { opacity: 1; }
+.mini.plus { color: var(--flamme); border-color: color-mix(in srgb, var(--flamme) 50%, transparent); }
+.mini.danger-mini:hover { border-color: #b46a55; color: #e0a08c; }
+@media (max-width: 600px) {
+  .noeud-ligne { flex-wrap: wrap; }
+  .noeud-actions { width: 100%; justify-content: flex-end; opacity: 1; }
+  .branche .branche { margin-left: .5rem; padding-left: .7rem; }
+}
