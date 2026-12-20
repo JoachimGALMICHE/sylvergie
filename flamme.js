@@ -175,7 +175,7 @@
     zone.append(meta);
 
     if (f.prerequis) zone.append(section("Prérequis", el("p", "texte", f.prerequis)));
-    if (f.description) zone.append(section("Histoire et culture", el("p", "texte", f.description)));
+    if (f.description) zone.append(section("Description", el("p", "texte", f.description)));
     if (f.etapes && f.etapes.length) {
       const ol = el("ol", "etapes");
       f.etapes.forEach(t => ol.append(el("li", null, t)));
