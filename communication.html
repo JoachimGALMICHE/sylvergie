@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Communication spirituelle</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css">
+  <script>
+    // ⚙️ Réglages de cette sphère
+    window.FLAMME = {
+      id: "communication",
+      titre: "Communication spirituelle",
+      sousTitre: "Établir une relation symbolique ou spirituelle avec le monde naturel.",
+      couleur: "#8ECF9F", // vert sève : le lien vivant avec la nature
+      voies: [
+        "Prière",
+        "Invocation",
+        "Évocation",
+        "Dialogue rituel",
+        "Offrandes symboliques",
+        "Méditation relationnelle",
+        "Dévotion",
+      ],
+    };
+  </script>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="accueil.html">← Retour à l'arbre</a>
+  </header>
+
+  <div class="titre-flamme">
+    <div id="icone"></div>
+    <h1 id="titre"></h1>
+    <p id="sous-titre"></p>
+  </div>
+
+  <main>
+    <!-- Liste des entités -->
+    <div id="vue-liste">
+      <div class="types" id="types" aria-label="Types de fiches"></div>
+      <div class="outils">
+        <input type="search" id="recherche" placeholder="Rechercher une entité…" aria-label="Rechercher une entité">
+        <span class="espace"></span>
+        <button class="btn" id="exporter" type="button" title="Télécharger une sauvegarde de cette sphère">Sauvegarder</button>
+        <button class="btn" id="importer" type="button" title="Charger une sauvegarde">Importer</button>
+        <input type="file" id="fichier-import" accept=".json,application/json" hidden>
+        <button class="btn principal" id="nouvelle-entite" type="button">+ Nouvelle entité</button>
+      </div>
+      <div class="grille" id="grille-entites"></div>
+    </div>
+
+    <!-- Une entité et ses 7 fiches -->
+    <div id="vue-entite" hidden>
+      <div class="outils">
+        <button class="btn" id="retour-liste" type="button">← Toutes les entités</button>
+        <span class="espace"></span>
+        <button class="btn" id="modifier-entite" type="button">Modifier l'entité</button>
+        <button class="btn danger" id="supprimer-entite" type="button">Supprimer l'entité</button>
+      </div>
+      <div class="entete-entite" id="entete-entite"></div>
+      <div class="grille" id="grille-types"></div>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <!-- Lecture d'une fiche -->
+  <dialog id="fenetre-fiche">
+    <div class="fenetre">
+      <div id="contenu-fiche"></div>
+      <div class="actions">
+        <button class="btn danger" id="vider-fiche" type="button">Effacer la fiche</button>
+        <button class="btn" id="modifier-fiche" type="button">Modifier</button>
+        <button class="btn principal" id="fermer-fiche" type="button">Fermer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Formulaire entité -->
+  <dialog id="fenetre-entite">
+    <form class="fenetre" id="form-entite" novalidate>
+      <h2 id="titre-form-entite">Nouvelle entité</h2>
+      <div class="champ">
+        <label for="e-nom">Nom de l'entité *</label>
+        <input type="text" id="e-nom" name="nom" required maxlength="120">
+      </div>
+      <div class="champ">
+        <label for="e-description">Description</label>
+        <textarea id="e-description" name="description" style="min-height:150px" placeholder="Nature, origine, domaines, symboles…"></textarea>
+      </div>
+      <div class="champ">
+        <label for="e-image">Image</label>
+        <input type="file" id="e-image" name="image" accept="image/*">
+        <div class="apercu-image" id="apercu-entite"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="annuler-entite" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formulaire fiche -->
+  <dialog id="fenetre-form-fiche">
+    <form class="fenetre" id="form-fiche" novalidate>
+      <h2 id="titre-form-fiche">Fiche</h2>
+      <p class="sous-titre-form" id="sous-titre-form-fiche"></p>
+
+      <div class="champ">
+        <label for="f-nom">Nom de la technique *</label>
+        <input type="text" id="f-nom" name="nom" required maxlength="120">
+      </div>
+
+      <div class="deux-colonnes">
+        <fieldset class="champ">
+          <legend>Difficulté</legend>
+          <div class="choix-difficulte">
+            <label><input type="radio" name="difficulte" value="simple" checked><span class="simple">Simple</span></label>
+            <label><input type="radio" name="difficulte" value="intermediaire"><span class="intermediaire">Intermédiaire</span></label>
+            <label><input type="radio" name="difficulte" value="difficile"><span class="difficile">Difficile</span></label>
+          </div>
+        </fieldset>
+        <div class="champ">
+          <label for="f-duree">Durée de lancement</label>
+          <input type="text" id="f-duree" name="duree" placeholder="ex. 15 minutes">
+        </div>
+      </div>
+
+      <div class="champ">
+        <label for="f-prerequis">Prérequis</label>
+        <textarea id="f-prerequis" name="prerequis"></textarea>
+      </div>
+      <div class="champ">
+        <label for="f-description">Explication historique et culturelle</label>
+        <textarea id="f-description" name="description" style="min-height:160px"></textarea>
+      </div>
+      <div class="champ">
+        <label for="f-pratique">Comment essayer</label>
+        <textarea id="f-pratique" name="pratique" style="min-height:160px"></textarea>
+        <small>Une étape par ligne : elles s'afficheront numérotées.</small>
+      </div>
+      <div class="champ">
+        <label for="f-image">Image</label>
+        <input type="file" id="f-image" name="image" accept="image/*">
+        <div class="apercu-image" id="apercu-fiche"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="annuler-fiche" type="button">Annuler</button>
+        <button class="btn principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="entites.js"></script>
+</body>
+</html>

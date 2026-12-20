@@ -257,12 +257,14 @@
     }
 
     async function majResume() {
-      const f = await toutesLesFiches();
-      const parFlamme = {};
-      f.forEach(x => parFlamme[x.flamme] = (parFlamme[x.flamme] || 0) + 1);
-      const detail = Object.entries(parFlamme).map(([k, n]) => `${n} en ${k}`).join(", ");
-      $("#resume").textContent = f.length
-        ? `${f.length} fiche(s) sur cet appareil (${detail}).`
+      const tout = await toutesLesFiches();
+      const fiches = tout.filter(x => x.type !== "entite");
+      const nbEntites = tout.length - fiches.length;
+      const parSphere = {};
+      fiches.forEach(x => parSphere[x.flamme] = (parSphere[x.flamme] || 0) + 1);
+      const detail = Object.entries(parSphere).map(([k, n]) => `${n} en ${k}`).join(", ");
+      $("#resume").textContent = tout.length
+        ? `${fiches.length} fiche(s)${detail ? ` (${detail})` : ""}${nbEntites ? ` et ${nbEntites} entité(s)` : ""} sur cet appareil.`
         : "Aucune fiche sur cet appareil pour l'instant.";
     }
 
@@ -333,7 +335,7 @@
           }
           return c;
         });
-        copie.sort((a, b) => (a.flamme + a.voie + a.nom).localeCompare(b.flamme + b.voie + b.nom, "fr"));
+        copie.sort((a, b) => ((a.flamme || "") + (a.entite || "") + (a.voie || "") + a.nom).localeCompare((b.flamme || "") + (b.entite || "") + (b.voie || "") + b.nom, "fr"));
         const json = JSON.stringify({ sylvergie: 1, fiches: copie }, null, 2);
         fichiers.push({ chemin: `${DOSSIER}/fiches.json`, octets: new TextEncoder().encode(json + "\n") });
 

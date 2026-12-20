@@ -237,3 +237,45 @@ fieldset.champ { border: none; }
 .apercu-image img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--or-ancien); }
 
 footer { text-align: center; padding: 1rem; font-size: .85rem; color: rgba(213, 184, 117, .7); }
+
+/* ---------- Sphères organisées par entité ---------- */
+.titre-flamme p { max-width: 620px; margin-left: auto; margin-right: auto; }
+.types {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem;
+  max-width: 900px; margin: 0 auto; padding: .4rem 1rem 1.4rem;
+}
+.type-puce {
+  font-size: .82rem; padding: .3rem .75rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--flamme) 45%, transparent);
+  color: var(--flamme); background: color-mix(in srgb, var(--flamme) 8%, transparent);
+}
+.badge.complet { border-color: var(--flamme); color: var(--flamme); }
+.entete-entite {
+  display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;
+  max-width: 1100px; margin: 0 auto; padding: .5rem 1.5rem 1.8rem;
+}
+.entete-entite .portrait {
+  width: 150px; height: 150px; object-fit: cover; border-radius: 50%;
+  border: 2px solid var(--flamme);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--flamme) 45%, transparent);
+}
+.texte-entite { flex: 1; min-width: 240px; }
+.texte-entite h2 { font-weight: normal; font-size: 2rem; color: var(--flamme); letter-spacing: .05em; }
+.texte-entite .texte { margin-top: .5rem; line-height: 1.6; white-space: pre-line; color: rgba(220, 229, 210, .9); }
+.texte-entite .progression { margin-top: .6rem; font-size: .85rem; color: var(--vert-sauge); font-style: italic; }
+.type-label {
+  display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--flamme); margin-bottom: .35rem;
+}
+.carte.a-creer { border-style: dashed; background: rgba(20, 33, 35, .4); }
+.plus-visuel {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; color: var(--flamme); opacity: .45;
+  background: color-mix(in srgb, var(--flamme) 5%, transparent) !important;
+  transition: opacity .25s;
+}
+.carte.a-creer:hover .plus-visuel { opacity: .9; }
+#vue-entite .outils { margin-top: .8rem; }
+.carte.a-creer h3 { color: rgba(220, 229, 210, .6); font-style: italic; font-size: 1rem; }
+.carte.a-creer:hover h3 { color: var(--flamme); }
+.sous-titre-form { color: var(--vert-sauge); font-style: italic; margin-top: -.3rem; }
