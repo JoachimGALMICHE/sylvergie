@@ -1,4 +1,26 @@
 {
   "sylvergie": 1,
-  "fiches": []
+  "fiches": [
+    {
+      "id": "mxw9l2xuv2gtoa",
+      "flamme": "communication",
+      "type": "entite",
+      "nom": "Midori",
+      "description": "Midori est la premiere entité rencontrer dans le monde nomée takamagahara calme mais joueur il est un kitsune de plante ce qui est rare",
+      "image": "images/mxw9l2xuv2gtoa.jpg",
+      "cree": "2026-12-20T19:54:04.967Z",
+      "modifie": "2026-12-20T19:58:47.063Z"
+    },
+    {
+      "id": "mxw9dw6osml4sk",
+      "flamme": "mondes",
+      "type": "monde",
+      "nom": "Takamagahara",
+      "description": "",
+      "image": null,
+      "points": [],
+      "cree": "2026-12-20T19:48:29.617Z",
+      "modifie": "2026-12-20T19:48:29.625Z"
+    }
+  ]
 }
