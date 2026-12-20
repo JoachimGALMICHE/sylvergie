@@ -547,7 +547,7 @@ ol.etapes li::before {
   border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire); font-size: 1rem; resize: vertical;
 }
 @media (max-width: 760px) {
-  .plateau { display: flex; flex-direction: column; }
+  .plateau { display: flex; flex-direction: column; align-items: stretch; }
   #synthese li { grid-template-columns: 1.6rem 1fr; }
   #synthese li .syn-nom, #synthese li .syn-mots { grid-column: 2; }
 }
@@ -720,3 +720,21 @@ button.ligne-geo:hover { background: color-mix(in srgb, var(--flamme) 15%, trans
 .methode .symbole .plein { fill: var(--flamme); }
 .methode .symbole { min-height: 2.8rem; display: flex; align-items: center; justify-content: center; }
 .methodes { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* Palette de runes dessinées */
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: .3rem; margin-top: .6rem; }
+.palette-choix {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .3rem .1rem .25rem; border-radius: 8px; cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(220, 229, 210, .15); background: rgba(13, 21, 23, .5); color: var(--ivoire);
+}
+.palette-choix:hover, .palette-choix:focus-visible { border-color: var(--flamme); outline: none; }
+.palette-choix.actif { border-color: var(--flamme); background: color-mix(in srgb, var(--flamme) 15%, transparent); }
+.palette-choix:disabled { opacity: .25; cursor: not-allowed; }
+.palette-choix .glyphe { width: 30px; height: 40px; margin: 0; border: none; background: none; }
+.palette-choix .glyphe svg { width: 16px; height: 26px; filter: none; }
+.palette-nom { font-size: .58rem; color: rgba(220, 229, 210, .6); line-height: 1.1; text-align: center; word-break: break-word; }
+.lien-palette {
+  margin-top: .5rem; background: none; border: none; padding: 0; cursor: pointer;
+  font-family: inherit; font-size: .82rem; color: var(--flamme); text-decoration: underline;
+}

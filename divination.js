@@ -32,6 +32,9 @@
   if (!etat || !D.tirages.some(t => t.id === etat.tirage)) etat = { tirage: D.tirages[0].id, cartes: [], question: "", notes: "" };
   const memoriser = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (_) {} };
   const tirage = () => D.tirages.find(t => t.id === etat.tirage);
+  // Palette de symboles dessinés (runes) : pour choisir par la forme, sans connaître le nom
+  const AVEC_PALETTE = D.symboles.some(s => s.traits);
+  const palettesOuvertes = new Set();
 
   /* ---------- En-tête ---------- */
   $("#titre").textContent = D.titre;
@@ -134,6 +137,38 @@
         afficherSynthese();
       });
       case_.append(select);
+
+      if (AVEC_PALETTE) {
+        const ouverte = !s || palettesOuvertes.has(i);
+        if (ouverte) {
+          const pal = el("div", "palette");
+          pal.setAttribute("role", "group");
+          pal.setAttribute("aria-label", "Choisir par la forme");
+          D.symboles.forEach(x => {
+            const pris = utilises.has(x.id) && (!choix || choix.id !== x.id);
+            const b = el("button", "palette-choix" + (s && s.id === x.id ? " actif" : ""));
+            b.type = "button";
+            b.title = x.nom;
+            b.setAttribute("aria-label", x.nom + (pris ? " (déjà tirée)" : ""));
+            b.disabled = pris;
+            b.append(glyphe(x, false), el("span", "palette-nom", x.nom.replace(/ \(.*\)$/, "")));
+            b.addEventListener("click", () => {
+              etat.cartes[i] = { id: x.id, inv: false };
+              palettesOuvertes.delete(i);
+              memoriser();
+              afficherPlateau();
+              afficherSynthese();
+            });
+            pal.append(b);
+          });
+          case_.append(pal);
+        } else {
+          const changer = el("button", "lien-palette", "Changer de rune");
+          changer.type = "button";
+          changer.addEventListener("click", () => { palettesOuvertes.add(i); afficherPlateau(); });
+          case_.append(changer);
+        }
+      }
 
       if (s) {
         if (peutInverser(s)) {
