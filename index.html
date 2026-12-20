@@ -3,77 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon site</title>
+  <title>Sylvergie</title>
   <link rel="icon" type="image/png" href="logo.png">
   <style>
     :root {
-      --vert: #2f6b1f;
-      --or: #c9a24a;
-      --fond: #fdfbf6;
-      --texte: #2b2b2b;
+      --vert-sylvestre: #244B35;
+      --vert-sauge: #A5B88A;
+      --brun-terre: #79583D;
+      --or-ancien: #D5B875;
+      --ivoire: #DCE5D2;
+      --bleu-mousse: #344C50;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      background: var(--fond);
-      color: var(--texte);
-      font-family: Georgia, "Times New Roman", serif;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem 2rem;
-      border-bottom: 1px solid rgba(201, 162, 74, 0.35);
-    }
-    .marque { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--vert); }
-    .marque img { width: 48px; height: 48px; }
-    .marque span { font-size: 1.3rem; letter-spacing: .05em; }
-    nav a { margin-left: 1.5rem; color: var(--texte); text-decoration: none; }
-    nav a:hover { color: var(--or); }
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 3rem 1.5rem;
-      text-align: center;
+      padding: 1.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at 50% 30%, var(--vert-sylvestre), var(--bleu-mousse));
+      color: var(--vert-sylvestre);
     }
-    main img { width: min(320px, 70vw); height: auto; }
-    footer {
-      padding: 1.25rem;
+    .carte {
+      width: 100%;
+      max-width: 380px;
+      background: var(--ivoire);
+      border: 1px solid var(--or-ancien);
+      border-radius: 18px;
+      padding: 2.5rem 2rem;
       text-align: center;
-      font-size: .85rem;
-      color: #777;
-      border-top: 1px solid rgba(201, 162, 74, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+    }
+    .carte img { width: 150px; height: auto; }
+    h1 {
+      margin: .5rem 0 .25rem;
+      font-weight: normal;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    p.sous-titre { color: var(--brun-terre); margin-bottom: 1.75rem; font-style: italic; }
+    input {
+      width: 100%;
+      padding: .85rem 1rem;
+      border: 1px solid var(--vert-sauge);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--vert-sylvestre);
+      outline: none;
+    }
+    input:focus { border-color: var(--or-ancien); box-shadow: 0 0 0 3px rgba(213, 184, 117, .35); }
+    button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: .85rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--vert-sylvestre);
+      color: var(--or-ancien);
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: .1em;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    button:hover { background: var(--bleu-mousse); }
+    .erreur { min-height: 1.4em; margin-top: .9rem; color: #8a3a2a; font-size: .9rem; }
+    .secoue { animation: secoue .35s; }
+    @keyframes secoue {
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <a class="marque" href="index.html">
-      <img src="logo.png" alt="Logo">
-      <span>Mon site</span>
-    </a>
-    <nav>
-      <a href="#">Accueil</a>
-      <a href="#">À propos</a>
-      <a href="#">Contact</a>
-    </nav>
-  </header>
+  <form class="carte" id="formulaire" autocomplete="off">
+    <img src="logo.png" alt="Logo Sylvergie">
+    <h1>Sylvergie</h1>
+    <p class="sous-titre">Entrez le mot de passe</p>
+    <input type="password" id="motdepasse" placeholder="Mot de passe" aria-label="Mot de passe" autofocus>
+    <button type="submit">Entrer</button>
+    <p class="erreur" id="erreur"></p>
+  </form>
 
-  <main>
-    <img src="logo.png" alt="Logo">
-    <!-- Ton contenu ici -->
-  </main>
+  <script>
+    // Empreinte SHA-256 du mot de passe (le mot de passe n'est pas écrit en clair)
+    const EMPREINTE = "96165af28521f7e1e7e78a458c90ec4645c83266fd1fd5ddae919beda702c54a";
 
-  <footer>
-    &copy; 2026 Mon site
-  </footer>
+    async function sha256(texte) {
+      const octets = new TextEncoder().encode(texte);
+      const hash = await crypto.subtle.digest("SHA-256", octets);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const formulaire = document.getElementById("formulaire");
+    const champ = document.getElementById("motdepasse");
+    const erreur = document.getElementById("erreur");
+
+    formulaire.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (await sha256(champ.value) === EMPREINTE) {
+        sessionStorage.setItem("sylvergie_acces", "ok");
+        window.location.href = "accueil.html";
+      } else {
+        erreur.textContent = "Mot de passe incorrect.";
+        champ.value = "";
+        formulaire.classList.remove("secoue");
+        void formulaire.offsetWidth;
+        formulaire.classList.add("secoue");
+        champ.focus();
+      }
+    });
+  </script>
 
 </body>
 </html>
