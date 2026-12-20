@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Oniromancie</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1853">
+  <style>:root { --flamme: #EBC46A; }</style>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1>Oniromancie</h1>
+    <p>Raconte ton rêve : les symboles qu'il contient sont reconnus et expliqués au fil de l'écriture.</p>
+  </div>
+
+  <main class="page-tirage">
+    <div class="deux-panneaux reve-zone">
+      <section class="panneau-synthese">
+        <div class="ligne-reve">
+          <input type="date" id="date" aria-label="Date du rêve">
+          <input type="text" id="titre" placeholder="Titre du rêve" aria-label="Titre du rêve">
+        </div>
+        <textarea id="texte" class="texte-reve" placeholder="Je marchais dans une forêt…" aria-label="Récit du rêve"></textarea>
+
+        <h4 class="sous-titre-reve">Émotions ressenties</h4>
+        <div class="puces" id="emotions"></div>
+        <h4 class="sous-titre-reve">Type de rêve</h4>
+        <div class="puces" id="types"></div>
+
+        <textarea id="notes" placeholder="Ton interprétation, ce que le rêve t'évoque dans ta vie…" aria-label="Interprétation"></textarea>
+        <div class="actions">
+          <button class="btn danger" id="supprimer" type="button" hidden>Supprimer</button>
+          <button class="btn" id="nouveau" type="button">Nouveau rêve</button>
+          <button class="btn" id="copier" type="button">Copier</button>
+          <button class="btn principal" id="enregistrer" type="button">Enregistrer dans le journal</button>
+        </div>
+        <p class="etat" id="etat"></p>
+      </section>
+
+      <section class="panneau-synthese">
+        <h2>Symboles du rêve</h2>
+        <div id="analyse"></div>
+        <div id="analyse-emotions"></div>
+      </section>
+    </div>
+
+    <section class="panneau-synthese">
+      <h2>Journal des rêves</h2>
+      <p class="etat">Enregistré dans le navigateur et envoyé sur GitHub avec le reste (via l'arbre central).</p>
+      <input type="search" id="recherche" class="recherche-journal" placeholder="Rechercher dans le journal…" aria-label="Rechercher dans le journal">
+      <ul class="journal" id="journal"></ul>
+    </section>
+
+    <section class="panneau-synthese">
+      <h2>Mon dictionnaire</h2>
+      <p class="etat">Ajoute tes propres symboles : ils seront reconnus ici, en scrying et en bibliomancie.</p>
+      <form class="ajout-vision" id="form-perso">
+        <input type="text" id="perso-nom" placeholder="Symbole (ex. Plume)" aria-label="Nom du symbole">
+        <input type="text" id="perso-mots" placeholder="Mots-clés séparés par des virgules" aria-label="Mots-clés">
+        <button class="btn" type="submit">Ajouter</button>
+      </form>
+      <ul class="liste-perso" id="liste-perso"></ul>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script src="symboles.js?v=20261220-1853"></script>
+  <script src="outils-symboles.js?v=20261220-1853"></script>
+  <script>
+  (function () {
+    "use strict";
+    const $ = s => document.querySelector(s);
+    const { el, blocSymboles, gererPerso, copier } = window.OUTILS;
+    const FLAMME = "reves";
+
+    const EMOTIONS = {
+      "Peur": "une crainte à regarder en face, souvent liée à un changement",
+      "Joie": "un élan positif, un besoin comblé ou à venir",
+      "Tristesse": "un deuil, un manque ou une émotion à libérer",
+      "Colère": "une limite franchie, une énergie qui demande à s'exprimer",
+      "Sérénité": "un équilibre retrouvé, une confiance intérieure",
+      "Confusion": "une situation floue, un choix pas encore mûr",
+      "Émerveillement": "une ouverture, un appel vers quelque chose de plus grand",
+      "Angoisse": "une pression intérieure, un besoin de sécurité",
+    };
+    const TYPES = ["Rêve lucide", "Rêve récurrent", "Cauchemar", "Rêve prémonitoire", "Rêve de visite"];
+
+    /* ---------- Base de données (même base que le reste du site) ---------- */
+    const db = new Promise((ok, ko) => {
+      const r = indexedDB.open("sylvergie", 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains("fiches")) d.createObjectStore("fiches", { keyPath: "id" }).createIndex("flamme", "flamme");
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    });
+    const requete = (mode, action) => db.then(d => new Promise((ok, ko) => {
+      const t = d.transaction("fiches", mode);
+      const r = action(t.objectStore("fiches"));
+      t.oncomplete = () => ok(r ? r.result : undefined);
+      t.onerror = () => ko(t.error);
+    }));
+    const charger = () => requete("readonly", s => s.index("flamme").getAll(FLAMME));
+
+    /* ---------- État ---------- */
+    let reves = [];
+    let courant = null;
+    const aujourdhui = () => new Date().toISOString().slice(0, 10);
+    const BROUILLON = "sylvergie_reve_brouillon";
+
+    function vierge() {
+      return { id: null, date: aujourdhui(), titre: "", texte: "", emotions: [], types: [], notes: "" };
+    }
+    function lireFormulaire() {
+      courant.date = $("#date").value || aujourdhui();
+      courant.titre = $("#titre").value;
+      courant.texte = $("#texte").value;
+      courant.notes = $("#notes").value;
+    }
+    function remplirFormulaire() {
+      $("#date").value = courant.date;
+      $("#titre").value = courant.titre;
+      $("#texte").value = courant.texte;
+      $("#notes").value = courant.notes;
+      $("#supprimer").hidden = !courant.id;
+      afficherPuces();
+      analyser();
+    }
+    function sauverBrouillon() { try { localStorage.setItem(BROUILLON, JSON.stringify(courant)); } catch (_) {} }
+
+    /* ---------- Puces ---------- */
+    function afficherPuces() {
+      const ze = $("#emotions"), zt = $("#types");
+      ze.innerHTML = ""; zt.innerHTML = "";
+      Object.keys(EMOTIONS).forEach(e => ze.append(puce(e, courant.emotions)));
+      TYPES.forEach(t => zt.append(puce(t, courant.types)));
+    }
+    function puce(nom, liste) {
+      const b = el("button", "puce" + (liste.includes(nom) ? " actif" : ""), nom);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(liste.includes(nom)));
+      b.addEventListener("click", () => {
+        const i = liste.indexOf(nom);
+        if (i >= 0) liste.splice(i, 1); else liste.push(nom);
+        sauverBrouillon();
+        afficherPuces();
+        analyser();
+      });
+      return b;
+    }
+
+    /* ---------- Analyse ---------- */
+    function analyser() {
+      const z = $("#analyse");
+      z.innerHTML = "";
+      if (!courant.texte.trim()) z.append(el("p", "aucun-symbole", "Commence à écrire ton rêve pour voir apparaître ses symboles."));
+      else z.append(blocSymboles(courant.texte));
+      const ze = $("#analyse-emotions");
+      ze.innerHTML = "";
+      if (courant.emotions.length) {
+        ze.append(el("h4", "sous-titre-reve", "Ce que disent tes émotions"));
+        courant.emotions.forEach(e => {
+          const p = el("p", "emotion-sens");
+          p.append(el("strong", null, e + " : "), document.createTextNode(EMOTIONS[e]));
+          ze.append(p);
+        });
+      }
+    }
+    let attente = null;
+    $("#texte").addEventListener("input", () => {
+      lireFormulaire(); sauverBrouillon();
+      clearTimeout(attente);
+      attente = setTimeout(analyser, 300);
+    });
+    ["#date", "#titre", "#notes"].forEach(s => $(s).addEventListener("input", () => { lireFormulaire(); sauverBrouillon(); }));
+
+    /* ---------- Journal ---------- */
+    function afficherJournal() {
+      const ul = $("#journal");
+      ul.innerHTML = "";
+      const q = window.SYMBOLES.norm($("#recherche").value.trim());
+      const liste = reves
+        .filter(r => !q || window.SYMBOLES.norm(r.titre + " " + r.texte + " " + r.notes).includes(q))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      if (!liste.length) {
+        ul.append(el("li", "aucun", reves.length ? "Aucun rêve ne correspond." : "Ton journal est vide pour l'instant."));
+        return;
+      }
+      liste.forEach(r => {
+        const li = el("li");
+        const b = el("button", "point-ligne" + (courant && courant.id === r.id ? " actif" : ""));
+        b.type = "button";
+        const d = r.date ? new Date(r.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
+        b.append(el("span", "journal-date", d), el("span", "point-nom", r.titre || (r.texte || "").slice(0, 60) || "Sans titre"));
+        const s = window.SYMBOLES.trouver(r.texte || "").slice(0, 4).map(x => x.nom).join(" · ");
+        if (s) b.append(el("span", "point-vers", s));
+        b.addEventListener("click", () => {
+          courant = JSON.parse(JSON.stringify(r));
+          courant.emotions = courant.emotions || [];
+          courant.types = courant.types || [];
+          remplirFormulaire();
+          afficherJournal();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        li.append(b);
+        ul.append(li);
+      });
+    }
+    $("#recherche").addEventListener("input", afficherJournal);
+
+    $("#enregistrer").addEventListener("click", async () => {
+      lireFormulaire();
+      if (!courant.texte.trim() && !courant.titre.trim()) { $("#texte").focus(); return; }
+      const maintenant = new Date().toISOString();
+      const existant = reves.find(r => r.id === courant.id);
+      const rec = {
+        ...courant,
+        id: courant.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        flamme: FLAMME,
+        type: "reve",
+        nom: courant.titre || "Rêve du " + courant.date,
+        image: null,
+        cree: existant ? existant.cree : maintenant,
+        modifie: maintenant,
+      };
+      try { await requete("readwrite", s => s.put(rec)); }
+      catch (err) { alert("Enregistrement impossible (" + err.message + ")."); return; }
+      reves = reves.filter(r => r.id !== rec.id).concat(rec);
+      courant = JSON.parse(JSON.stringify(rec));
+      sauverBrouillon();
+      $("#supprimer").hidden = false;
+      $("#etat").textContent = "Enregistré dans le journal ✓";
+      setTimeout(() => { $("#etat").textContent = ""; }, 2000);
+      afficherJournal();
+    });
+    $("#supprimer").addEventListener("click", async () => {
+      if (!courant.id || !confirm("Supprimer ce rêve du journal ?")) return;
+      await requete("readwrite", s => s.delete(courant.id));
+      reves = reves.filter(r => r.id !== courant.id);
+      courant = vierge();
+      sauverBrouillon();
+      remplirFormulaire();
+      afficherJournal();
+    });
+    $("#nouveau").addEventListener("click", () => {
+      courant = vierge();
+      sauverBrouillon();
+      remplirFormulaire();
+      afficherJournal();
+      $("#texte").focus();
+    });
+    $("#copier").addEventListener("click", () => {
+      lireFormulaire();
+      const l = [`Rêve — ${courant.titre || "sans titre"} (${courant.date})`, "", courant.texte];
+      const s = window.SYMBOLES.trouver(courant.texte);
+      if (s.length) { l.push("", "Symboles :"); s.forEach(x => l.push(`- ${x.nom} : ${x.mots.join(", ")}`)); }
+      if (courant.emotions.length) l.push("", "Émotions : " + courant.emotions.join(", "));
+      if (courant.types.length) l.push("Type : " + courant.types.join(", "));
+      if (courant.notes) l.push("", "Interprétation :", courant.notes);
+      copier(l.join("\n"), $("#copier"));
+    });
+
+    gererPerso($("#form-perso"), $("#perso-nom"), $("#perso-mots"), $("#liste-perso"), analyser);
+
+    /* ---------- Démarrage ---------- */
+    try { courant = JSON.parse(localStorage.getItem(BROUILLON)); } catch (_) {}
+    if (!courant) courant = vierge();
+    courant.emotions = courant.emotions || [];
+    courant.types = courant.types || [];
+    remplirFormulaire();
+    charger().then(l => { reves = l.filter(r => r.type === "reve"); afficherJournal(); }).catch(() => afficherJournal());
+  })();
+  </script>
+</body>
+</html>

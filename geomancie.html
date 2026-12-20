@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Géomancie</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1853">
+  <style>:root { --flamme: #EBC46A; }</style>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1>Géomancie</h1>
+    <p>Les 16 figures · trace tes 4 Mères, le reste du thème se calcule tout seul.</p>
+  </div>
+
+  <main class="page-tirage">
+    <nav class="voies" id="modes" aria-label="Type de tirage">
+      <button class="voie" type="button" data-mode="simple"><span>Figure simple</span><span class="compte">1</span></button>
+      <button class="voie" type="button" data-mode="theme"><span>Thème complet · le bouclier</span><span class="compte">16</span></button>
+    </nav>
+
+    <div class="zone-question">
+      <input type="text" id="question" placeholder="Ta question (facultatif)" aria-label="Question">
+      <button class="btn" id="hasard" type="button">Tracer au hasard</button>
+    </div>
+
+    <!-- Saisie des Mères -->
+    <section class="panneau-synthese saisie-geo">
+      <h2 id="titre-saisie">Tes Mères</h2>
+      <p class="etat">Pour chaque ligne, note le nombre de points que tu as tracés (impair = 1 point, pair = 2 points), ou clique directement sur la figure.</p>
+      <div class="grille-saisie" id="grille-saisie"></div>
+    </section>
+
+    <!-- Bouclier -->
+    <div class="bouclier-zone">
+      <div class="bouclier" id="bouclier"></div>
+    </div>
+
+    <!-- Détail de la figure sélectionnée -->
+    <section class="panneau-synthese" id="detail" hidden></section>
+
+    <!-- Synthèse -->
+    <section class="panneau-synthese">
+      <h2>Synthèse</h2>
+      <p class="etat" id="etat-synthese"></p>
+      <ol id="synthese" class="synthese-geo"></ol>
+      <textarea id="notes" placeholder="Ton interprétation, tes ressentis…" aria-label="Notes"></textarea>
+      <div class="actions">
+        <button class="btn danger" id="effacer" type="button">Nouveau tirage</button>
+        <button class="btn principal" id="copier" type="button">Copier le tirage</button>
+      </div>
+    </section>
+
+    <details class="aide-geo">
+      <summary>Comment tracer les figures à la main ?</summary>
+      <ol>
+        <li>Concentre-toi sur ta question.</li>
+        <li>Trace sans compter, d'un geste spontané, une ligne de points (ou de traits).</li>
+        <li>Recommence pour obtenir 4 lignes : elles forment une figure (Tête, Cou, Corps, Pieds).</li>
+        <li>Compte les points de chaque ligne : impair = 1 point, pair = 2 points.</li>
+        <li>Pour un thème complet, trace ainsi 16 lignes : ce sont tes 4 Mères.</li>
+      </ol>
+    </details>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script>
+  (function () {
+    "use strict";
+    /* Les 16 figures : motif de haut en bas (Tête, Cou, Corps, Pieds) — 1 = un point, 2 = deux points */
+    const FIGURES = {
+      "1111": { nom: "Via", fr: "Le Chemin", planete: "Lune", tendance: "neutre", mots: ["voyage", "changement", "mouvement", "solitude"] },
+      "2222": { nom: "Populus", fr: "Le Peuple", planete: "Lune", tendance: "neutre", mots: ["foule", "réceptivité", "stabilité", "groupe"] },
+      "2112": { nom: "Conjunctio", fr: "La Conjonction", planete: "Mercure", tendance: "neutre", mots: ["union", "rencontre", "association", "lien"] },
+      "1221": { nom: "Carcer", fr: "La Prison", planete: "Saturne", tendance: "défavorable", mots: ["restriction", "isolement", "retard", "structure"] },
+      "2211": { nom: "Fortuna Major", fr: "La Grande Fortune", planete: "Soleil", tendance: "favorable", mots: ["succès durable", "protection", "réussite stable", "pouvoir intérieur"] },
+      "1122": { nom: "Fortuna Minor", fr: "La Petite Fortune", planete: "Soleil", tendance: "favorable", mots: ["succès rapide", "aide extérieure", "chance passagère"] },
+      "2121": { nom: "Acquisitio", fr: "Le Gain", planete: "Jupiter", tendance: "favorable", mots: ["acquisition", "profit", "succès matériel", "accroissement"] },
+      "1212": { nom: "Amissio", fr: "La Perte", planete: "Vénus", tendance: "défavorable", mots: ["perte", "dépense", "lâcher-prise", "ce qui échappe"] },
+      "1222": { nom: "Laetitia", fr: "La Joie", planete: "Jupiter", tendance: "favorable", mots: ["joie", "santé", "espoir", "élévation"] },
+      "2221": { nom: "Tristitia", fr: "La Tristesse", planete: "Saturne", tendance: "défavorable", mots: ["tristesse", "lourdeur", "profondeur", "ancrage"] },
+      "1211": { nom: "Puella", fr: "La Fille", planete: "Vénus", tendance: "favorable", mots: ["harmonie", "beauté", "douceur", "plaisir"] },
+      "1121": { nom: "Puer", fr: "Le Garçon", planete: "Mars", tendance: "neutre", mots: ["énergie", "combat", "impulsivité", "courage"] },
+      "2212": { nom: "Albus", fr: "Le Blanc", planete: "Mercure", tendance: "favorable", mots: ["paix", "sagesse", "réflexion", "pureté"] },
+      "2122": { nom: "Rubeus", fr: "Le Rouge", planete: "Mars", tendance: "défavorable", mots: ["passion", "colère", "danger", "désir"] },
+      "2111": { nom: "Caput Draconis", fr: "La Tête du Dragon", planete: "Nœud nord", tendance: "favorable", mots: ["commencement", "entrée", "bon départ", "ouverture"] },
+      "1112": { nom: "Cauda Draconis", fr: "La Queue du Dragon", planete: "Nœud sud", tendance: "défavorable", mots: ["fin", "sortie", "achèvement", "rupture"] },
+    };
+    const LIGNES = ["Tête", "Cou", "Corps", "Pieds"];
+    const ROLES = {
+      mere: "Mère · les racines de la question, ce qui est donné au départ.",
+      fille: "Fille · les influences qui se développent.",
+      niece: "Nièce · la rencontre de deux forces.",
+      temoinDroit: "Témoin de droite · le passé, ce qui vient de toi.",
+      temoinGauche: "Témoin de gauche · l'avenir, ce qui vient de l'extérieur.",
+      juge: "Juge · la réponse à la question.",
+      reconciliateur: "Réconciliateur · nuance la réponse (Juge + Mère 1).",
+    };
+
+    const $ = s => document.querySelector(s);
+    const el = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      return e;
+    };
+
+    /* ---------- État ---------- */
+    const CLE = "sylvergie_geomancie";
+    let etat = null;
+    try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (_) {}
+    if (!etat) etat = { mode: "theme", meres: [null, null, null, null], comptes: {}, question: "", notes: "", choisie: null };
+    const memoriser = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (_) {} };
+    $("#question").value = etat.question || "";
+    $("#notes").value = etat.notes || "";
+    $("#question").addEventListener("input", e => { etat.question = e.target.value; memoriser(); });
+    $("#notes").addEventListener("input", e => { etat.notes = e.target.value; memoriser(); });
+
+    const nbMeres = () => etat.mode === "simple" ? 1 : 4;
+    const complete = f => Array.isArray(f) && f.every(v => v === 1 || v === 2);
+    const additionner = (a, b) => a.map((v, i) => ((v + b[i]) % 2 === 0 ? 2 : 1));
+    const figure = f => complete(f) ? FIGURES[f.join("")] : null;
+
+    /* ---------- Calcul du thème ---------- */
+    function calculer() {
+      const M = etat.meres;
+      const res = [];
+      for (let i = 0; i < nbMeres(); i++) res.push({ cle: "m" + i, titre: "Mère " + (i + 1), role: "mere", f: complete(M[i]) ? M[i] : null });
+      if (etat.mode === "simple") return res;
+      const ok = M.every(complete);
+      const F = [0, 1, 2, 3].map(k => ok ? [M[0][k], M[1][k], M[2][k], M[3][k]] : null);
+      F.forEach((f, i) => res.push({ cle: "f" + i, titre: "Fille " + (i + 1), role: "fille", f }));
+      const N = ok ? [additionner(M[0], M[1]), additionner(M[2], M[3]), additionner(F[0], F[1]), additionner(F[2], F[3])] : [null, null, null, null];
+      N.forEach((f, i) => res.push({ cle: "n" + i, titre: "Nièce " + (i + 1), role: "niece", f }));
+      const TD = ok ? additionner(N[0], N[1]) : null;
+      const TG = ok ? additionner(N[2], N[3]) : null;
+      const J = ok ? additionner(TD, TG) : null;
+      const R = ok ? additionner(J, M[0]) : null;
+      res.push({ cle: "td", titre: "Témoin de droite", role: "temoinDroit", f: TD });
+      res.push({ cle: "tg", titre: "Témoin de gauche", role: "temoinGauche", f: TG });
+      res.push({ cle: "j", titre: "Juge", role: "juge", f: J });
+      res.push({ cle: "r", titre: "Réconciliateur", role: "reconciliateur", f: R });
+      return res;
+    }
+
+    /* ---------- Dessin d'une figure ---------- */
+    function dessinFigure(f, editable, indexMere) {
+      const d = el("div", "points-geo");
+      for (let r = 0; r < 4; r++) {
+        const v = f ? f[r] : null;
+        const ligne = el(editable ? "button" : "div", "ligne-geo" + (v ? "" : " vide"));
+        if (editable) {
+          ligne.type = "button";
+          ligne.title = `${LIGNES[r]} : cliquer pour changer`;
+          ligne.setAttribute("aria-label", `Mère ${indexMere + 1}, ${LIGNES[r]} : ${v ? v + " point(s)" : "vide"}`);
+          ligne.addEventListener("click", e => {
+            e.stopPropagation();
+            const m = etat.meres[indexMere] || [null, null, null, null];
+            m[r] = m[r] === 1 ? 2 : 1;
+            etat.meres[indexMere] = m;
+            delete etat.comptes[indexMere + "-" + r];
+            memoriser();
+            tout();
+          });
+        }
+        const n = v || 2;
+        for (let k = 0; k < n; k++) ligne.append(el("span", "point-geo" + (v ? "" : " fantome")));
+        d.append(ligne);
+      }
+      return d;
+    }
+
+    function boite(item) {
+      const fig = figure(item.f);
+      const b = el("div", "fig-geo " + item.role + (fig ? " " + fig.tendance.replace("é", "e") : " attente") + (etat.choisie === item.cle ? " choisie" : ""));
+      b.tabIndex = fig ? 0 : -1;
+      b.append(el("span", "fig-titre", item.titre));
+      const editable = item.role === "mere";
+      b.append(dessinFigure(item.f, editable, editable ? Number(item.cle.slice(1)) : 0));
+      b.append(el("span", "fig-nom", fig ? fig.nom : "—"));
+      if (fig) b.append(el("span", "fig-fr", fig.fr));
+      if (fig) {
+        const ouvrir = () => { etat.choisie = item.cle; memoriser(); tout(); $("#detail").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+        b.addEventListener("click", ouvrir);
+        b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
+      }
+      return b;
+    }
+
+    /* ---------- Saisie par comptage ---------- */
+    function afficherSaisie() {
+      const g = $("#grille-saisie");
+      g.innerHTML = "";
+      $("#titre-saisie").textContent = etat.mode === "simple" ? "Ta figure" : "Tes 4 Mères";
+      g.style.setProperty("--n", nbMeres());
+      g.append(el("span"));
+      for (let i = 0; i < nbMeres(); i++) g.append(el("span", "saisie-titre", nbMeres() === 1 ? "Figure" : "Mère " + (i + 1)));
+      LIGNES.forEach((nom, r) => {
+        g.append(el("span", "saisie-ligne", nom));
+        for (let i = 0; i < nbMeres(); i++) {
+          const inp = el("input");
+          inp.type = "number";
+          inp.min = "1";
+          inp.inputMode = "numeric";
+          inp.placeholder = "nb";
+          inp.setAttribute("aria-label", `${nbMeres() === 1 ? "Figure" : "Mère " + (i + 1)}, ${nom} : nombre de points`);
+          const c = etat.comptes[i + "-" + r];
+          if (c) inp.value = c;
+          inp.addEventListener("input", () => {
+            const n = parseInt(inp.value, 10);
+            const m = etat.meres[i] || [null, null, null, null];
+            if (n > 0) { m[r] = n % 2 ? 1 : 2; etat.comptes[i + "-" + r] = n; }
+            else { delete etat.comptes[i + "-" + r]; }
+            etat.meres[i] = m;
+            memoriser();
+            afficherBouclier();
+            afficherDetail();
+            afficherSynthese();
+          });
+          g.append(inp);
+        }
+      });
+    }
+
+    /* ---------- Bouclier ---------- */
+    function afficherBouclier() {
+      const items = calculer();
+      const par = Object.fromEntries(items.map(x => [x.cle, x]));
+      const z = $("#bouclier");
+      z.innerHTML = "";
+      z.className = "bouclier " + etat.mode;
+      if (etat.mode === "simple") { z.append(boite(par.m0)); return; }
+      // Lecture traditionnelle de droite à gauche
+      const r1 = el("div", "rang rang-8");
+      ["f3", "f2", "f1", "f0", "m3", "m2", "m1", "m0"].forEach(k => r1.append(boite(par[k])));
+      const r2 = el("div", "rang rang-4");
+      ["n3", "n2", "n1", "n0"].forEach(k => r2.append(boite(par[k])));
+      const r3 = el("div", "rang rang-2");
+      ["tg", "td"].forEach(k => r3.append(boite(par[k])));
+      const r4 = el("div", "rang rang-1");
+      r4.append(boite(par.j));
+      const r5 = el("div", "rang rang-1 reconciliation");
+      r5.append(boite(par.r));
+      z.append(r1, r2, r3, r4, r5);
+    }
+
+    /* ---------- Détail ---------- */
+    function afficherDetail() {
+      const zone = $("#detail");
+      const item = calculer().find(x => x.cle === etat.choisie);
+      const fig = item && figure(item.f);
+      if (!fig) { zone.hidden = true; return; }
+      zone.hidden = false;
+      zone.innerHTML = "";
+      const haut = el("div", "detail-geo");
+      haut.append(dessinFigure(item.f, false));
+      const t = el("div");
+      t.append(el("span", "type-label", item.titre), el("h2", null, `${fig.nom} · ${fig.fr}`));
+      t.append(el("p", "etat", `${fig.planete} · tendance ${fig.tendance}`));
+      t.append(el("p", "role-geo", ROLES[item.role]));
+      const mots = el("div", "mots");
+      mots.style.justifyContent = "flex-start";
+      fig.mots.forEach(m => mots.append(el("span", "mot", m)));
+      t.append(mots);
+      haut.append(t);
+      zone.append(haut);
+    }
+
+    /* ---------- Synthèse ---------- */
+    function lignesSynthese() {
+      const items = calculer();
+      const garder = etat.mode === "simple" ? ["m0"] : ["j", "td", "tg", "r", "m0", "m1", "m2", "m3"];
+      return garder.map(k => items.find(x => x.cle === k)).filter(Boolean);
+    }
+    function afficherSynthese() {
+      const ol = $("#synthese");
+      ol.innerHTML = "";
+      let n = 0;
+      lignesSynthese().forEach(item => {
+        const fig = figure(item.f);
+        const li = el("li", fig ? "" : "vide");
+        li.append(el("span", "syn-pos", item.titre));
+        if (fig) {
+          n++;
+          li.append(el("span", "syn-nom", `${fig.nom} (${fig.fr})`), el("span", "syn-mots", fig.mots.join(" · ")));
+        } else li.append(el("span", "syn-nom", "—"));
+        ol.append(li);
+      });
+      const toutes = etat.meres.slice(0, nbMeres()).every(complete);
+      $("#etat-synthese").textContent = toutes
+        ? (etat.mode === "simple" ? "Figure complète." : "Thème complet : le Juge donne la réponse, les Témoins l'éclairent.")
+        : `Complète ${nbMeres() === 1 ? "les 4 lignes de ta figure" : "les 16 lignes de tes 4 Mères"} pour voir le résultat.`;
+    }
+
+    function texte() {
+      const l = [`Géomancie — ${etat.mode === "simple" ? "Figure simple" : "Thème complet"}`];
+      if (etat.question) l.push("Question : " + etat.question);
+      l.push("");
+      lignesSynthese().forEach(item => {
+        const fig = figure(item.f);
+        l.push(`${item.titre} : ${fig ? `${fig.nom} (${fig.fr}) → ${fig.mots.join(", ")}` : "—"}`);
+      });
+      if (etat.notes) l.push("", "Notes :", etat.notes);
+      return l.join("\n");
+    }
+
+    /* ---------- Actions ---------- */
+    document.querySelectorAll("#modes .voie").forEach(b => b.addEventListener("click", () => {
+      etat.mode = b.dataset.mode;
+      etat.choisie = null;
+      memoriser();
+      tout();
+    }));
+    $("#hasard").addEventListener("click", () => {
+      const rempli = etat.meres.slice(0, nbMeres()).some(m => m && m.some(Boolean));
+      if (rempli && !confirm("Remplacer les figures actuelles par un tracé au hasard ?")) return;
+      etat.comptes = {};
+      for (let i = 0; i < nbMeres(); i++) {
+        etat.meres[i] = [0, 0, 0, 0].map((_, r) => {
+          const n = 4 + Math.floor(Math.random() * 13); // comme un trait de points spontané
+          etat.comptes[i + "-" + r] = n;
+          return n % 2 ? 1 : 2;
+        });
+      }
+      etat.choisie = etat.mode === "simple" ? "m0" : "j";
+      memoriser();
+      tout();
+    });
+    $("#effacer").addEventListener("click", () => {
+      if (!confirm("Effacer le tirage, la question et les notes ?")) return;
+      etat = { mode: etat.mode, meres: [null, null, null, null], comptes: {}, question: "", notes: "", choisie: null };
+      $("#question").value = "";
+      $("#notes").value = "";
+      memoriser();
+      tout();
+    });
+    $("#copier").addEventListener("click", async () => {
+      const t = texte();
+      try { await navigator.clipboard.writeText(t); }
+      catch (_) { const a = el("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+      const b = $("#copier");
+      b.textContent = "Copié ✓";
+      setTimeout(() => { b.textContent = "Copier le tirage"; }, 1500);
+    });
+
+    function tout() {
+      document.querySelectorAll("#modes .voie").forEach(b => b.classList.toggle("active", b.dataset.mode === etat.mode));
+      afficherSaisie();
+      afficherBouclier();
+      afficherDetail();
+      afficherSynthese();
+    }
+    tout();
+  })();
+  </script>
+</body>
+</html>

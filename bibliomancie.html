@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Bibliomancie</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1853">
+  <style>:root { --flamme: #EBC46A; }</style>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1>Bibliomancie</h1>
+    <p>Pose ta question, laisse le hasard désigner la page et la ligne, puis lis ce que le livre te répond.</p>
+  </div>
+
+  <main class="page-tirage">
+    <div class="zone-question">
+      <input type="text" id="question" placeholder="Ta question" aria-label="Question">
+    </div>
+
+    <div class="deux-panneaux">
+      <section class="panneau-synthese">
+        <h2>Le livre</h2>
+        <div class="champ">
+          <label for="livre">Titre du livre</label>
+          <input type="text" id="livre" placeholder="ex. Les Contes de la forêt">
+        </div>
+        <div class="deux-colonnes">
+          <div class="champ">
+            <label for="pages">Nombre de pages *</label>
+            <input type="text" id="pages" inputmode="numeric" placeholder="ex. 320">
+          </div>
+          <div class="champ">
+            <label for="lignes">Lignes par page</label>
+            <input type="text" id="lignes" inputmode="numeric" placeholder="facultatif, ex. 30">
+          </div>
+        </div>
+        <div class="champ">
+          <label for="debut">Première page du texte</label>
+          <input type="text" id="debut" inputmode="numeric" placeholder="1 (pour sauter l'introduction)">
+        </div>
+        <div class="actions" style="justify-content:flex-start">
+          <button class="btn principal" id="ouvrir" type="button">Ouvrir au hasard</button>
+        </div>
+        <p class="etat" id="erreur"></p>
+      </section>
+
+      <section class="panneau-synthese oracle-livre">
+        <h2>Le livre s'ouvre…</h2>
+        <div class="tirage-livre" id="tirage" aria-live="polite">
+          <div><span class="tl-label">Page</span><span class="tl-valeur" id="page-tiree">—</span></div>
+          <div id="bloc-ligne"><span class="tl-label">Ligne</span><span class="tl-valeur" id="ligne-tiree">—</span></div>
+        </div>
+        <p class="etat" id="consigne">Indique le nombre de pages puis ouvre le livre.</p>
+      </section>
+    </div>
+
+    <section class="panneau-synthese">
+      <h2>Le passage</h2>
+      <textarea id="passage" class="texte-reve" placeholder="Recopie ici la phrase ou le passage désigné…" aria-label="Passage"></textarea>
+      <h4 class="sous-titre-reve">Symboles du passage</h4>
+      <div id="analyse"></div>
+      <textarea id="notes" placeholder="Ce que ce passage te dit sur ta question…" aria-label="Interprétation"></textarea>
+      <div class="actions">
+        <button class="btn danger" id="effacer" type="button">Nouvelle question</button>
+        <button class="btn principal" id="copier" type="button">Copier</button>
+      </div>
+    </section>
+
+    <details class="aide-geo">
+      <summary>Comment pratiquer ?</summary>
+      <ol>
+        <li>Choisis un livre qui a du sens pour toi (poésie, texte sacré, conte, roman…).</li>
+        <li>Prends le livre en main et formule clairement ta question.</li>
+        <li>Ouvre-le à la page indiquée, puis lis la ligne désignée (ou laisse ton regard tomber sur un passage).</li>
+        <li>Recopie le passage et note la première impression qu'il te donne, avant de l'analyser.</li>
+      </ol>
+      <p style="margin-top:.6rem">Tu peux aussi ouvrir le livre toi-même au hasard : tape alors directement le passage trouvé.</p>
+    </details>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script src="symboles.js?v=20261220-1853"></script>
+  <script src="outils-symboles.js?v=20261220-1853"></script>
+  <script>
+  (function () {
+    "use strict";
+    const $ = s => document.querySelector(s);
+    const { blocSymboles, copier } = window.OUTILS;
+
+    const CLE = "sylvergie_bibliomancie";
+    let etat = null;
+    try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (_) {}
+    if (!etat) etat = { livre: "", pages: "", lignes: "", debut: "", question: "", page: null, ligne: null, passage: "", notes: "" };
+    const memoriser = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (_) {} };
+
+    ["livre", "pages", "lignes", "debut", "question", "passage", "notes"].forEach(k => {
+      const c = $("#" + k);
+      c.value = etat[k] || "";
+      c.addEventListener("input", () => {
+        etat[k] = c.value;
+        memoriser();
+        if (k === "passage") analyser();
+      });
+    });
+
+    function afficherTirage() {
+      $("#page-tiree").textContent = etat.page || "—";
+      $("#ligne-tiree").textContent = etat.ligne || "—";
+      $("#bloc-ligne").hidden = !etat.ligne && !parseInt(etat.lignes, 10);
+      $("#consigne").textContent = etat.page
+        ? (etat.ligne ? `Ouvre ${etat.livre ? "« " + etat.livre + " »" : "le livre"} page ${etat.page} et lis la ligne ${etat.ligne}.`
+                      : `Ouvre ${etat.livre ? "« " + etat.livre + " »" : "le livre"} page ${etat.page} et laisse ton regard tomber sur un passage.`)
+        : "Indique le nombre de pages puis ouvre le livre.";
+    }
+
+    $("#ouvrir").addEventListener("click", () => {
+      const pages = parseInt(etat.pages, 10);
+      const lignes = parseInt(etat.lignes, 10);
+      const debut = Math.max(1, parseInt(etat.debut, 10) || 1);
+      if (!pages || pages < debut) {
+        $("#erreur").textContent = !pages ? "Indique le nombre de pages du livre." : "La première page doit être avant la dernière.";
+        $("#pages").focus();
+        return;
+      }
+      $("#erreur").textContent = "";
+      const page = debut + Math.floor(Math.random() * (pages - debut + 1));
+      const ligne = lignes > 0 ? 1 + Math.floor(Math.random() * lignes) : null;
+      // Petit défilement des nombres, comme des pages qui tournent
+      const zone = $("#tirage");
+      zone.classList.add("defile");
+      let n = 0;
+      const t = setInterval(() => {
+        $("#page-tiree").textContent = debut + Math.floor(Math.random() * (pages - debut + 1));
+        if (lignes > 0) $("#ligne-tiree").textContent = 1 + Math.floor(Math.random() * lignes);
+        if (++n > 14) {
+          clearInterval(t);
+          zone.classList.remove("defile");
+          etat.page = page;
+          etat.ligne = ligne;
+          memoriser();
+          afficherTirage();
+        }
+      }, 60);
+    });
+
+    function analyser() {
+      const z = $("#analyse");
+      z.innerHTML = "";
+      if (!etat.passage.trim()) { z.append(Object.assign(document.createElement("p"), { className: "aucun-symbole", textContent: "Recopie le passage pour voir ses symboles." })); return; }
+      z.append(blocSymboles(etat.passage, "Aucun symbole du dictionnaire dans ce passage : fie-toi à ta lecture."));
+    }
+
+    $("#effacer").addEventListener("click", () => {
+      if (!confirm("Effacer la question, le passage et les notes ? (le livre est gardé)")) return;
+      Object.assign(etat, { question: "", page: null, ligne: null, passage: "", notes: "" });
+      ["question", "passage", "notes"].forEach(k => { $("#" + k).value = ""; });
+      memoriser(); afficherTirage(); analyser();
+    });
+    $("#copier").addEventListener("click", () => {
+      const l = ["Bibliomancie" + (etat.livre ? " — " + etat.livre : "")];
+      if (etat.question) l.push("Question : " + etat.question);
+      if (etat.page) l.push(`Page ${etat.page}` + (etat.ligne ? `, ligne ${etat.ligne}` : ""));
+      if (etat.passage) l.push("", "« " + etat.passage.trim() + " »");
+      const s = window.SYMBOLES.trouver(etat.passage || "");
+      if (s.length) { l.push("", "Symboles :"); s.forEach(x => l.push(`- ${x.nom} : ${x.mots.join(", ")}`)); }
+      if (etat.notes) l.push("", "Interprétation :", etat.notes);
+      copier(l.join("\n"), $("#copier"));
+    });
+
+    afficherTirage();
+    analyser();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylvergie — Scrying</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script>
+    if (sessionStorage.getItem("sylvergie_acces") !== "ok") window.location.replace("index.html");
+  </script>
+  <link rel="stylesheet" href="flamme.css?v=20261220-1853">
+  <style>:root { --flamme: #EBC46A; }</style>
+</head>
+<body>
+
+  <header>
+    <a class="marque" href="accueil.html">
+      <img src="logo.png" alt="Logo Sylvergie">
+      <span>Sylvergie</span>
+    </a>
+    <a class="retour" href="divination.html">← Arts divinatoires</a>
+  </header>
+
+  <div class="titre-flamme">
+    <h1>Scrying</h1>
+    <p>Note les images perçues dans ton support : leur sens symbolique s'affiche aussitôt.</p>
+  </div>
+
+  <main class="page-tirage">
+    <nav class="voies" id="supports" aria-label="Support"></nav>
+
+    <div class="deux-panneaux">
+      <section class="panneau-synthese">
+        <h2>Préparation</h2>
+        <ol class="etapes" id="preparation"></ol>
+      </section>
+
+      <section class="panneau-synthese minuterie">
+        <h2>Minuterie</h2>
+        <div class="choix-duree" id="durees"></div>
+        <div class="cadran" id="cadran" aria-live="polite">10:00</div>
+        <div class="actions" style="justify-content:center;margin-top:.8rem">
+          <button class="btn principal" id="demarrer" type="button">Commencer</button>
+          <button class="btn" id="reinit" type="button">Remettre à zéro</button>
+        </div>
+        <p class="etat" style="text-align:center">Un son doux marque la fin de la séance.</p>
+      </section>
+    </div>
+
+    <div class="zone-question" style="margin-top:1.6rem">
+      <input type="text" id="question" placeholder="Ta question ou ton intention (facultatif)" aria-label="Question">
+    </div>
+
+    <section class="panneau-synthese">
+      <h2>Ce que j'ai perçu</h2>
+      <form class="ajout-vision" id="form-vision">
+        <input type="text" id="vision" placeholder="ex. un loup près d'une porte, une lumière bleue…" aria-label="Image perçue" autocomplete="off">
+        <button class="btn principal" type="submit">Ajouter</button>
+      </form>
+      <ul class="visions" id="visions"></ul>
+      <textarea id="notes" placeholder="Ton interprétation, tes ressentis…" aria-label="Notes"></textarea>
+      <div class="actions">
+        <button class="btn danger" id="effacer" type="button">Nouvelle séance</button>
+        <button class="btn principal" id="copier" type="button">Copier la séance</button>
+      </div>
+    </section>
+
+    <section class="panneau-synthese" id="perso-zone">
+      <h2>Mon dictionnaire</h2>
+      <p class="etat">Ajoute tes propres symboles : ils seront reconnus ici, en oniromancie et en bibliomancie.</p>
+      <form class="ajout-vision" id="form-perso">
+        <input type="text" id="perso-nom" placeholder="Symbole (ex. Plume)" aria-label="Nom du symbole">
+        <input type="text" id="perso-mots" placeholder="Mots-clés séparés par des virgules" aria-label="Mots-clés">
+        <button class="btn" type="submit">Ajouter</button>
+      </form>
+      <ul class="liste-perso" id="liste-perso"></ul>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sylvergie</footer>
+
+  <script src="symboles.js?v=20261220-1853"></script>
+  <script src="outils-symboles.js?v=20261220-1853"></script>
+  <script>
+  (function () {
+    "use strict";
+    const $ = s => document.querySelector(s);
+    const { el, blocSymboles, gererPerso, copier } = window.OUTILS;
+
+    const SUPPORTS = {
+      cristal: { nom: "Boule de cristal", etapes: [
+        "Installe-toi dans une pièce calme et tamisée.",
+        "Place une source de lumière douce sur le côté ou derrière la boule, jamais en face de tes yeux.",
+        "Pose la boule sur un tissu sombre pour éviter les reflets.",
+        "Respire lentement et pose ton regard sur la boule sans fixer un point précis.",
+        "Laisse venir les brumes, les couleurs puis les images, sans chercher à les retenir.",
+        "Note tout ce qui apparaît, même ce qui semble sans importance." ] },
+      miroir: { nom: "Miroir noir", etapes: [
+        "Pièce sombre, une bougie placée hors du champ du miroir.",
+        "Incline légèrement le miroir pour ne pas y voir ton reflet direct.",
+        "Respire lentement et laisse ton regard se détendre dans la profondeur noire.",
+        "Accueille les voiles, lueurs et formes qui se dessinent.",
+        "Note les images au fur et à mesure." ] },
+      eau: { nom: "Eau", etapes: [
+        "Remplis un bol sombre d'eau claire et pose-le sur une surface stable.",
+        "Attends que la surface soit parfaitement immobile.",
+        "Garde une lumière tamisée (bougie ou lune) qui se reflète doucement.",
+        "Regarde dans l'eau comme à travers elle, sans fixer la surface.",
+        "Note les formes, mouvements et couleurs perçus." ] },
+      flamme: { nom: "Flamme de bougie", etapes: [
+        "Place la bougie sur un support stable, loin de tout objet inflammable, et ne la laisse jamais sans surveillance.",
+        "Assieds-toi à une distance confortable, la flamme à hauteur des yeux.",
+        "Observe la flamme puis son halo, en laissant tes yeux se détendre.",
+        "Remarque les variations, formes et visions qui naissent dans la lumière.",
+        "Fais des pauses si tes yeux fatiguent." ] },
+      fumee: { nom: "Fumée", etapes: [
+        "Allume un encens dans une pièce aérée mais sans courant d'air.",
+        "Place-toi face aux volutes, avec un fond sombre derrière si possible.",
+        "Suis les mouvements de la fumée sans chercher à les interpréter tout de suite.",
+        "Note les formes qui se répètent ou qui t'interpellent.",
+        "Aère bien la pièce après la séance." ] },
+      nuages: { nom: "Nuages", etapes: [
+        "Installe-toi confortablement face au ciel, sans regarder le soleil.",
+        "Pose ta question intérieurement.",
+        "Laisse ton regard glisser sur les nuages et leurs transformations.",
+        "Note les formes qui apparaissent et dans quel ordre." ] },
+    };
+
+    /* ---------- État ---------- */
+    const CLE = "sylvergie_scrying";
+    let etat = null;
+    try { etat = JSON.parse(localStorage.getItem(CLE)); } catch (_) {}
+    if (!etat) etat = { support: "cristal", duree: 10, visions: [], question: "", notes: "" };
+    const memoriser = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (_) {} };
+    $("#question").value = etat.question || "";
+    $("#notes").value = etat.notes || "";
+    $("#question").addEventListener("input", e => { etat.question = e.target.value; memoriser(); });
+    $("#notes").addEventListener("input", e => { etat.notes = e.target.value; memoriser(); });
+
+    /* ---------- Supports ---------- */
+    function afficherSupports() {
+      const z = $("#supports");
+      z.innerHTML = "";
+      Object.entries(SUPPORTS).forEach(([cle, s]) => {
+        const b = el("button", "voie" + (cle === etat.support ? " active" : ""), s.nom);
+        b.type = "button";
+        b.addEventListener("click", () => { etat.support = cle; memoriser(); afficherSupports(); });
+        z.append(b);
+      });
+      const ol = $("#preparation");
+      ol.innerHTML = "";
+      SUPPORTS[etat.support].etapes.forEach(t => ol.append(el("li", null, t)));
+    }
+
+    /* ---------- Minuterie ---------- */
+    let restant = etat.duree * 60, minuteur = null;
+    const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    function afficherDurees() {
+      const z = $("#durees");
+      z.innerHTML = "";
+      [5, 10, 15, 20, 30].forEach(m => {
+        const b = el("button", "mini duree" + (m === etat.duree ? " actif" : ""), m + " min");
+        b.type = "button";
+        b.addEventListener("click", () => {
+          etat.duree = m; memoriser();
+          arreter(); restant = m * 60; majCadran(); afficherDurees();
+        });
+        z.append(b);
+      });
+    }
+    function majCadran() { $("#cadran").textContent = fmt(restant); }
+    function son() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [528, 660, 792].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0, ctx.currentTime + i * .5);
+          g.gain.linearRampToValueAtTime(.15, ctx.currentTime + i * .5 + .05);
+          g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + i * .5 + 2.5);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + i * .5); o.stop(ctx.currentTime + i * .5 + 2.6);
+        });
+      } catch (_) {}
+    }
+    function arreter() {
+      clearInterval(minuteur); minuteur = null;
+      $("#demarrer").textContent = restant > 0 && restant < etat.duree * 60 ? "Reprendre" : "Commencer";
+      $("#cadran").classList.remove("en-cours");
+    }
+    $("#demarrer").addEventListener("click", () => {
+      if (minuteur) { arreter(); return; }
+      if (restant <= 0) restant = etat.duree * 60;
+      $("#demarrer").textContent = "Pause";
+      $("#cadran").classList.add("en-cours");
+      minuteur = setInterval(() => {
+        restant--;
+        majCadran();
+        if (restant <= 0) { arreter(); son(); $("#cadran").textContent = "Terminé"; $("#demarrer").textContent = "Recommencer"; }
+      }, 1000);
+    });
+    $("#reinit").addEventListener("click", () => { arreter(); restant = etat.duree * 60; majCadran(); $("#demarrer").textContent = "Commencer"; });
+
+    /* ---------- Visions ---------- */
+    function afficherVisions() {
+      const ul = $("#visions");
+      ul.innerHTML = "";
+      if (!etat.visions.length) {
+        ul.append(el("li", "aucun", "Rien de noté pour l'instant."));
+        return;
+      }
+      etat.visions.forEach((v, i) => {
+        const li = el("li", "vision");
+        const haut = el("div", "vision-haut");
+        haut.append(el("span", "pos-num", String(i + 1)), el("span", "vision-texte", v));
+        const x = el("button", "mini danger-mini", "✕");
+        x.type = "button";
+        x.title = "Retirer";
+        x.setAttribute("aria-label", "Retirer : " + v);
+        x.addEventListener("click", () => { etat.visions.splice(i, 1); memoriser(); afficherVisions(); });
+        haut.append(x);
+        li.append(haut, blocSymboles(v));
+        ul.append(li);
+      });
+    }
+    $("#form-vision").addEventListener("submit", e => {
+      e.preventDefault();
+      const v = $("#vision").value.trim();
+      if (!v) return;
+      etat.visions.push(v);
+      $("#vision").value = "";
+      memoriser();
+      afficherVisions();
+      $("#vision").focus();
+    });
+
+    $("#effacer").addEventListener("click", () => {
+      if (!confirm("Effacer les visions, la question et les notes ?")) return;
+      etat.visions = []; etat.question = ""; etat.notes = "";
+      $("#question").value = ""; $("#notes").value = "";
+      memoriser(); afficherVisions();
+    });
+    $("#copier").addEventListener("click", () => {
+      const l = [`Scrying — ${SUPPORTS[etat.support].nom}`];
+      if (etat.question) l.push("Question : " + etat.question);
+      l.push("");
+      etat.visions.forEach((v, i) => {
+        const s = window.SYMBOLES.trouver(v);
+        l.push(`${i + 1}. ${v}` + (s.length ? " → " + s.map(x => `${x.nom} (${x.mots.join(", ")})`).join(" ; ") : ""));
+      });
+      if (etat.notes) l.push("", "Notes :", etat.notes);
+      copier(l.join("\n"), $("#copier"));
+    });
+
+    gererPerso($("#form-perso"), $("#perso-nom"), $("#perso-mots"), $("#liste-perso"), afficherVisions);
+    afficherSupports();
+    afficherDurees();
+    majCadran();
+    afficherVisions();
+  })();
+  </script>
+</body>
+</html>

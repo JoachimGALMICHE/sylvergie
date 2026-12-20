@@ -577,3 +577,146 @@ ol.etapes li::before {
 .glyphe-sous { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--flamme) 75%, #fff); }
 .methode .symbole svg { height: 2.6rem; width: auto; margin: 0 .25rem; filter: drop-shadow(0 0 6px var(--flamme)); }
 .methode .symbole svg line { stroke: var(--flamme); stroke-width: 1.4; stroke-linecap: round; }
+
+/* ---------- Géomancie ---------- */
+.saisie-geo { margin: 0 0 1.4rem; }
+.grille-saisie {
+  display: grid; grid-template-columns: 4.5rem repeat(var(--n), minmax(60px, 110px));
+  gap: .4rem .6rem; align-items: center; margin-top: .9rem;
+}
+.saisie-titre { color: var(--flamme); font-size: .85rem; text-align: center; }
+.saisie-ligne { color: rgba(220, 229, 210, .7); font-size: .85rem; }
+.grille-saisie input {
+  width: 100%; padding: .4rem .5rem; border-radius: 6px; text-align: center; font-size: .95rem;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire);
+}
+.bouclier-zone { overflow-x: auto; padding-bottom: .5rem; }
+.bouclier { min-width: 760px; display: flex; flex-direction: column; gap: .8rem; }
+.bouclier.simple { min-width: 0; align-items: center; }
+.rang { display: grid; gap: .6rem; }
+.rang-8 { grid-template-columns: repeat(8, 1fr); }
+.rang-4 { grid-template-columns: repeat(4, 1fr); padding: 0 3%; }
+.rang-2 { grid-template-columns: repeat(2, 1fr); padding: 0 18%; }
+.rang-1 { grid-template-columns: minmax(0, 180px); justify-content: center; }
+.reconciliation { margin-top: .4rem; opacity: .85; }
+.fig-geo {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  padding: .6rem .3rem .7rem; border-radius: 12px; text-align: center; cursor: default;
+  border: 1px solid rgba(213, 184, 117, .2); background: var(--panneau); min-width: 0;
+  transition: border-color .2s, transform .2s;
+}
+.fig-geo[tabindex="0"] { cursor: pointer; }
+.fig-geo[tabindex="0"]:hover, .fig-geo:focus-visible { border-color: var(--flamme); outline: none; }
+.fig-geo.choisie { border-color: var(--flamme); box-shadow: 0 0 18px color-mix(in srgb, var(--flamme) 30%, transparent); }
+.fig-geo.attente { opacity: .55; }
+.fig-geo.juge { border-color: color-mix(in srgb, var(--flamme) 60%, transparent); background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--flamme) 15%, transparent), var(--panneau) 70%); }
+.fig-geo.favorable .fig-nom { color: #cfe0b8; }
+.fig-geo.defavorable .fig-nom { color: #e7b8a0; }
+.fig-titre { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--flamme); }
+.fig-nom { font-size: .88rem; color: var(--ivoire); line-height: 1.2; }
+.fig-fr { font-size: .7rem; color: rgba(220, 229, 210, .55); font-style: italic; }
+.points-geo { display: flex; flex-direction: column; gap: 5px; padding: .3rem 0; }
+.ligne-geo {
+  display: flex; justify-content: center; gap: 12px; min-height: 12px;
+  background: none; border: none; padding: 2px 6px; border-radius: 6px; font: inherit; color: inherit;
+}
+button.ligne-geo { cursor: pointer; }
+button.ligne-geo:hover { background: color-mix(in srgb, var(--flamme) 15%, transparent); }
+.point-geo {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--flamme);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--flamme) 70%, transparent);
+}
+.point-geo.fantome { background: none; box-shadow: none; border: 1px dashed rgba(220, 229, 210, .3); }
+.detail-geo { display: flex; gap: 1.4rem; align-items: center; flex-wrap: wrap; }
+.detail-geo .points-geo { padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--flamme) 45%, transparent); }
+.detail-geo .point-geo { width: 14px; height: 14px; }
+.detail-geo h2 { margin-top: .2rem; }
+.role-geo { margin-top: .4rem; font-size: .9rem; color: rgba(220, 229, 210, .8); }
+.aide-geo { margin-top: 1.4rem; color: rgba(220, 229, 210, .8); line-height: 1.6; font-size: .92rem; }
+.aide-geo summary { cursor: pointer; color: var(--vert-sauge); }
+.aide-geo ol { padding-left: 1.3rem; margin-top: .5rem; }
+
+/* ---------- Scrying · Oniromancie · Bibliomancie ---------- */
+.deux-panneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+.deux-panneaux .panneau-synthese { margin-top: 0; }
+.reve-zone { grid-template-columns: 3fr 2fr; }
+@media (max-width: 800px) { .deux-panneaux, .reve-zone { grid-template-columns: 1fr; } }
+.panneau-synthese h2 + .etapes, .panneau-synthese h2 + ol { margin-top: .8rem; }
+.choix-duree { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin-top: .8rem; }
+.mini.duree { width: auto; padding: 0 .6rem; }
+.mini.duree.actif { background: var(--flamme); color: var(--nuit); border-color: var(--flamme); }
+.cadran {
+  margin: 1rem auto 0; text-align: center; font-size: 3rem; letter-spacing: .08em;
+  color: var(--flamme); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--flamme) 45%, transparent);
+}
+.cadran.en-cours { animation: respire-cadran 4s ease-in-out infinite; }
+@keyframes respire-cadran { 50% { opacity: .6; } }
+.ajout-vision { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.ajout-vision input {
+  flex: 1; min-width: 180px; padding: .65rem .8rem; border-radius: 8px; font-size: 1rem;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire);
+}
+.ajout-vision input:focus { outline: none; border-color: var(--flamme); }
+.visions { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: .7rem; }
+.visions .aucun, .liste-perso .aucun, .journal .aucun { color: var(--vert-sauge); font-style: italic; font-size: .9rem; }
+.vision { padding: .8rem .9rem; border-radius: 12px; border: 1px solid rgba(213, 184, 117, .2); background: rgba(13, 21, 23, .35); }
+.vision-haut { display: flex; align-items: center; gap: .6rem; }
+.vision-texte { flex: 1; font-size: 1.02rem; }
+.symboles-trouves { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5rem; margin-top: .7rem; }
+.symbole-trouve {
+  padding: .6rem .7rem; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--flamme) 35%, transparent);
+  background: color-mix(in srgb, var(--flamme) 6%, transparent);
+}
+.symbole-nom { color: var(--flamme); margin-right: .5rem; }
+.symbole-cat { font-size: .72rem; color: rgba(220, 229, 210, .5); text-transform: uppercase; letter-spacing: .08em; }
+.symbole-trouve .mots { margin-top: .4rem; }
+.aucun-symbole { margin-top: .6rem; font-size: .88rem; color: rgba(220, 229, 210, .55); font-style: italic; }
+.liste-perso { list-style: none; margin-top: .8rem; display: flex; flex-direction: column; gap: .35rem; }
+.liste-perso li { display: flex; align-items: center; gap: .6rem; padding: .4rem 0; border-bottom: 1px solid rgba(220, 229, 210, .08); }
+.liste-perso .syn-mots { flex: 1; }
+.ligne-reve { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ligne-reve input {
+  padding: .6rem .8rem; border-radius: 8px; font-size: 1rem;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire);
+  color-scheme: dark;
+}
+.ligne-reve input[type="text"] { flex: 1; min-width: 180px; }
+.panneau-synthese textarea.texte-reve { min-height: 220px; font-size: 1.05rem; line-height: 1.65; }
+.sous-titre-reve {
+  margin-top: 1.1rem; font-weight: normal; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--vert-sauge);
+}
+.puces { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.puce {
+  padding: .35rem .8rem; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: .88rem;
+  border: 1px solid rgba(220, 229, 210, .25); background: none; color: rgba(220, 229, 210, .85);
+}
+.puce:hover { border-color: var(--flamme); }
+.puce.actif { background: var(--flamme); border-color: var(--flamme); color: var(--nuit); }
+.emotion-sens { margin-top: .45rem; font-size: .92rem; line-height: 1.5; color: rgba(220, 229, 210, .85); }
+.emotion-sens strong { color: var(--flamme); font-weight: normal; }
+.recherche-journal {
+  width: 100%; margin-top: .8rem; padding: .55rem .8rem; border-radius: 8px;
+  border: 1px solid rgba(165, 184, 138, .4); background: rgba(13, 21, 23, .6); color: var(--ivoire);
+}
+.journal { list-style: none; margin-top: .8rem; display: flex; flex-direction: column; gap: .4rem; }
+.journal-date { flex: none; min-width: 6.5rem; font-size: .82rem; color: var(--vert-sauge); }
+.point-ligne.actif { border-color: var(--flamme); }
+.tirage-livre { display: flex; justify-content: center; gap: 2.5rem; margin-top: 1.2rem; }
+.tirage-livre > div { display: flex; flex-direction: column; align-items: center; }
+.tirage-livre > div[hidden] { display: none; }
+.tl-label { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--vert-sauge); }
+.tl-valeur {
+  font-size: 3.2rem; color: var(--flamme); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--flamme) 45%, transparent);
+}
+.tirage-livre.defile .tl-valeur { opacity: .6; filter: blur(.5px); }
+.oracle-livre .etat { text-align: center; margin-top: .8rem; }
+
+.methode .symbole .ico { height: 2.6rem; width: auto; filter: drop-shadow(0 0 6px var(--flamme)); }
+.methode .symbole .trait { fill: none; stroke: var(--flamme); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.methode .symbole .trait.fin { stroke-width: 1.2; opacity: .7; }
+.methode .symbole .plein { fill: var(--flamme); }
+.methode .symbole { min-height: 2.8rem; display: flex; align-items: center; justify-content: center; }
+.methodes { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
