@@ -16,11 +16,20 @@
       "flamme": "mondes",
       "type": "monde",
       "nom": "Takamagahara",
-      "description": "",
-      "image": null,
-      "points": [],
+      "description": "Royaume céleste de la mythologie japonaise, Takamagahara est le lieu où résident les kamis. Un monde spirituel empreint de nature et de sérénité",
+      "image": "images/mxw9dw6osml4sk.jpg",
+      "points": [
+        {
+          "id": "mxz6qenypkjvrt",
+          "x": 49.43,
+          "y": 36.2,
+          "nom": "Sanctuaire",
+          "description": "Point de rassemblement des entité lié a caloran (Joachim)",
+          "lien": null
+        }
+      ],
       "cree": "2026-12-20T19:48:29.617Z",
-      "modifie": "2026-12-20T19:48:29.625Z"
+      "modifie": "2026-12-22T20:57:38.685Z"
     }
   ]
 }
